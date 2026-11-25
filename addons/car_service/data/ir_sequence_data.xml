@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_car_service_order" model="ir.sequence">
+            <field name="name">Замовлення-наряд</field>
+            <field name="code">car.service.order</field>
+            <field name="prefix">ЗН/</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

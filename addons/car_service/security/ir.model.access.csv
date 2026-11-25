@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_car_vehicle_manager,car.vehicle manager,model_car_vehicle,group_car_service_manager,1,1,1,1
+access_car_vehicle_mechanic,car.vehicle mechanic,model_car_vehicle,group_car_service_mechanic,1,1,1,0
+access_car_vehicle_system,car.vehicle system,model_car_vehicle,base.group_system,1,1,1,1
+access_car_service_order_manager,car.service.order manager,model_car_service_order,group_car_service_manager,1,1,1,1
+access_car_service_order_mechanic,car.service.order mechanic,model_car_service_order,group_car_service_mechanic,1,1,1,0
+access_car_service_order_system,car.service.order system,model_car_service_order,base.group_system,1,1,1,1
+access_car_service_line_manager,car.service.line manager,model_car_service_line,group_car_service_manager,1,1,1,1
+access_car_service_line_mechanic,car.service.line mechanic,model_car_service_line,group_car_service_mechanic,1,1,1,0
+access_car_service_line_system,car.service.line system,model_car_service_line,base.group_system,1,1,1,1

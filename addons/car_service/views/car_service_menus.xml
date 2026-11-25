@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_car_vehicle" model="ir.actions.act_window">
+        <field name="name">Автомобілі</field>
+        <field name="res_model">car.vehicle</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_car_service_order" model="ir.actions.act_window">
+        <field name="name">Замовлення-наряди</field>
+        <field name="res_model">car.service.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="car_service_menu_root"
+        name="Автосервіс"
+        sequence="10"
+        groups="car_service.group_car_service_manager,car_service.group_car_service_mechanic,base.group_system"
+    />
+
+    <menuitem
+        id="car_service_menu_vehicle"
+        parent="car_service_menu_root"
+        action="action_car_vehicle"
+        sequence="10"
+    />
+
+    <menuitem
+        id="car_service_menu_order"
+        parent="car_service_menu_root"
+        action="action_car_service_order"
+        sequence="20"
+    />
+</odoo>
