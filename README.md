@@ -62,7 +62,7 @@ docker compose up -d
 
 ### 3. Відкрити Odoo
 
-http://localhost:8069
+http://localhost:8070
 
 Під час першого входу створи базу:
 
@@ -78,20 +78,30 @@ Apps → *Update Apps List* → знайди **Car Service** → *Install*.
 Або з консолі:
 
 ```bash
-docker compose exec odoo odoo -d car_service -i car_service --stop-after-init
+make install
 ```
 
 ### Оновлення модуля після змін
 
 ```bash
-docker compose exec odoo odoo -d car_service -u car_service --stop-after-init
+make update
 ```
 
 ### Тести
 
 ```bash
-docker compose exec odoo odoo -d car_service -u car_service \
-  --test-enable --test-tags /car_service --stop-after-init
+make test
+```
+
+### Корисні команди
+
+```bash
+make up       # підняти стек
+make down     # зупинити
+make logs     # логи Odoo
+make shell    # Odoo shell
+make psql     # psql у базі car_service
+make lint     # ruff
 ```
 
 ### Зупинка
@@ -115,6 +125,7 @@ docker compose down -v     # разом із базою та filestore
 │   └── tests/              # тести
 ├── config/odoo.conf        # конфіг Odoo для Docker
 ├── docker-compose.yml
+├── Makefile                # обгортки над docker compose exec
 ├── .env.example
 ├── AGENTS.md               # правила для AI-агента
 └── README.md
