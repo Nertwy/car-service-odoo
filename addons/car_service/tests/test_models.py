@@ -1,0 +1,84 @@
+from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
+
+
+@tagged("post_install", "-at_install")
+class TestCarServiceModels(TransactionCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.owner = cls.env["res.partner"].create({"name": "Test Owner"})
+        cls.vehicle = cls.env["car.vehicle"].create(
+            {
+                "license_plate": " aa 1234 bb ",
+                "vin": " vin123 ",
+                "brand": "Toyota",
+                "model": "Corolla",
+                "year": 2020,
+                "owner_id": cls.owner.id,
+            }
+        )
+
+    def test_vehicle_normalizes_identifiers(self) -> None:
+        self.assertEqual(self.vehicle.license_plate, "AA 1234 BB")
+        self.assertEqual(self.vehicle.vin, "VIN123")
+
+    def test_vehicle_write_normalizes_identifiers(self) -> None:
+        self.vehicle.write({"license_plate": " bb 0001 cc ", "vin": " vin999 "})
+        self.assertEqual(self.vehicle.license_plate, "BB 0001 CC")
+        self.assertEqual(self.vehicle.vin, "VIN999")
+
+        self.vehicle.vin = "   "
+        self.assertFalse(self.vehicle.vin)
+
+    def test_empty_vin_is_repeatable(self) -> None:
+        self.env["car.vehicle"].create(
+            {"license_plate": "CC 0001 AA", "vin": "", "owner_id": self.owner.id}
+        )
+        self.env["car.vehicle"].create(
+            {"license_plate": "CC 0002 AA", "vin": "  ", "owner_id": self.owner.id}
+        )
+        self.assertEqual(
+            self.env["car.vehicle"].search_count([("vin", "=", False)]),
+            2,
+        )
+
+    @mute_logger("odoo.sql_db")
+    def test_license_plate_is_unique(self) -> None:
+        with self.assertRaises(IntegrityError), self.env.cr.savepoint():
+            self.env["car.vehicle"].create(
+                {"license_plate": "AA 1234 BB", "owner_id": self.owner.id}
+            )
+
+    def test_vehicle_order_count(self) -> None:
+        self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        self.assertEqual(self.vehicle.order_count, 1)
+
+    def test_order_gets_sequence_number(self) -> None:
+        order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        self.assertNotEqual(order.name, "/")
+        self.assertTrue(order.name.startswith("ЗН/"))
+
+    def test_order_sequence_increments(self) -> None:
+        first = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        second = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        first_number = int(first.name.rsplit("/", 1)[1])
+        second_number = int(second.name.rsplit("/", 1)[1])
+        self.assertEqual(second_number, first_number + 1)
+
+    def test_order_owner_comes_from_vehicle(self) -> None:
+        order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        self.assertEqual(order.partner_id, self.owner)
+
+    def test_line_subtotal(self) -> None:
+        order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        line = self.env["car.service.line"].create(
+            {
+                "order_id": order.id,
+                "name": "Oil change",
+                "quantity": 2,
+                "price_unit": 500.0,
+            }
+        )
+        self.assertEqual(line.price_subtotal, 1000.0)

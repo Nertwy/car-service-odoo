@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="car_vehicle_view_list" model="ir.ui.view">
+        <field name="name">car.vehicle.list</field>
+        <field name="model">car.vehicle</field>
+        <field name="arch" type="xml">
+            <list string="Автомобілі">
+                <field name="license_plate"/>
+                <field name="vin"/>
+                <field name="brand"/>
+                <field name="model"/>
+                <field name="year"/>
+                <field name="owner_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="car_vehicle_view_form" model="ir.ui.view">
+        <field name="name">car.vehicle.form</field>
+        <field name="model">car.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="Автомобіль">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            class="oe_stat_button"
+                            icon="fa-wrench"
+                            type="object"
+                            name="action_view_orders"
+                        >
+                            <field
+                                name="order_count"
+                                widget="statinfo"
+                                string="Замовлення"
+                            />
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="license_plate"/>
+                            <field name="vin"/>
+                            <field name="brand"/>
+                            <field name="model"/>
+                            <field name="year"/>
+                        </group>
+                        <group>
+                            <field name="owner_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Замовлення" name="orders">
+                            <field name="order_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_received"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="car_vehicle_view_search" model="ir.ui.view">
+        <field name="name">car.vehicle.search</field>
+        <field name="model">car.vehicle</field>
+        <field name="arch" type="xml">
+            <search string="Автомобілі">
+                <field name="license_plate"/>
+                <field name="vin"/>
+                <field name="owner_id"/>
+                <group expand="0" string="Групувати за">
+                    <filter
+                        name="group_by_brand"
+                        string="Марка"
+                        context="{'group_by': 'brand'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
