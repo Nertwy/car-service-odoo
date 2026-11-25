@@ -102,6 +102,7 @@ make logs     # логи Odoo
 make shell    # Odoo shell
 make psql     # psql у базі car_service
 make lint     # ruff
+make types    # mypy
 ```
 
 ### Зупинка
