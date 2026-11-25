@@ -19,3 +19,7 @@ extend-exclude = ["addons/car_service/migrations"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+"**/__manifest__.py" = ["B018"]
