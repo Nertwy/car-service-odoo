@@ -1,7 +1,7 @@
 COMPOSE ?= docker compose
 DB ?= car_service
 
-.PHONY: up down logs install update test lint shell psql
+.PHONY: up down logs install update test lint types shell psql
 
 up:
 	$(COMPOSE) up -d
@@ -23,6 +23,9 @@ test:
 
 lint:
 	uv run ruff check .
+
+types:
+	uv run mypy
 
 shell:
 	$(COMPOSE) exec odoo sh -c 'odoo shell -d $(DB) --db_host=$$HOST --db_port=$$PORT --db_user=$$USER --db_password=$$PASSWORD'
