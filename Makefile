@@ -19,7 +19,7 @@ update:
 	$(COMPOSE) exec -T odoo sh -c 'odoo -d $(DB) -u car_service --db_host=$$HOST --db_port=$$PORT --db_user=$$USER --db_password=$$PASSWORD --stop-after-init --no-http'
 
 test:
-	$(COMPOSE) exec -T odoo sh -c 'odoo -d $(DB) -u car_service --test-enable --test-tags /car_service --db_host=$$HOST --db_port=$$PORT --db_user=$$USER --db_password=$$PASSWORD --stop-after-init --no-http'
+	$(COMPOSE) exec -T odoo sh -c 'odoo -d $(DB) -u car_service --test-enable --test-tags /car_service --db_host=$$HOST --db_port=$$PORT --db_user=$$USER --db_password=$$PASSWORD --http-port=8079 --stop-after-init --no-http'
 
 lint:
 	uv run ruff check .
