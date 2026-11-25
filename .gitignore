@@ -1,4 +1,4 @@
-# Local environment
+# Локальне оточення
 .env
 .env.*
 !.env.example
@@ -11,15 +11,15 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 
-# Odoo runtime
+# Робочі файли Odoo
 *.log
 filestore/
 .odoo/
 
-# Agent tooling (restore with: npx skills experimental_install)
+# Інструменти агента (відновити: npx skills experimental_install)
 .agents/
 
-# OS / editors
+# ОС / редактори
 .DS_Store
 .idea/
 .vscode/
