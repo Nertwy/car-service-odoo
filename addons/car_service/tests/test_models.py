@@ -30,19 +30,18 @@ class TestCarServiceModels(TransactionCase):
         self.assertEqual(self.vehicle.vin, "VIN999")
 
         self.vehicle.vin = "   "
-        self.assertFalse(self.vehicle.vin)
+        self.assertEqual(self.vehicle.vin, False)
 
     def test_empty_vin_is_repeatable(self) -> None:
-        self.env["car.vehicle"].create(
+        first = self.env["car.vehicle"].create(
             {"license_plate": "CC 0001 AA", "vin": "", "owner_id": self.owner.id}
         )
-        self.env["car.vehicle"].create(
+        second = self.env["car.vehicle"].create(
             {"license_plate": "CC 0002 AA", "vin": "  ", "owner_id": self.owner.id}
         )
-        self.assertEqual(
-            self.env["car.vehicle"].search_count([("vin", "=", False)]),
-            2,
-        )
+        self.assertEqual(first.vin, False)
+        self.assertEqual(second.vin, False)
+        self.assertNotEqual(first, second)
 
     @mute_logger("odoo.sql_db")
     def test_license_plate_is_unique(self) -> None:
