@@ -66,6 +66,22 @@ class TestCarServiceModels(TransactionCase):
         second_number = int(second.name.rsplit("/", 1)[1])
         self.assertEqual(second_number, first_number + 1)
 
+    def test_order_uses_sequence_of_its_company(self) -> None:
+        company = self.env["res.company"].create({"name": "Second Branch"})
+        self.env["ir.sequence"].create(
+            {
+                "name": "Second Branch Orders",
+                "code": "car.service.order",
+                "prefix": "SB/",
+                "padding": 4,
+                "company_id": company.id,
+            }
+        )
+        order = self.env["car.service.order"].create(
+            {"vehicle_id": self.vehicle.id, "company_id": company.id}
+        )
+        self.assertTrue(order.name.startswith("SB/"))
+
     def test_order_owner_comes_from_vehicle(self) -> None:
         order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
         self.assertEqual(order.partner_id, self.owner)

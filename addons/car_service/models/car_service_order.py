@@ -81,7 +81,13 @@ class CarServiceOrder(models.Model):
     def create(self, vals_list: list[dict]) -> "CarServiceOrder":
         for vals in vals_list:
             if vals.get("name", "/") == "/":
+                # next_by_code picks the sequence of env.company, so switch to the
+                # order's company before drawing a number.
+                company = self.env["res.company"].browse(vals.get("company_id")) or self.env.company
                 vals["name"] = (
-                    self.env["ir.sequence"].next_by_code("car.service.order") or "/"
+                    self.env["ir.sequence"]
+                    .with_company(company)
+                    .next_by_code("car.service.order")
+                    or "/"
                 )
         return super().create(vals_list)
