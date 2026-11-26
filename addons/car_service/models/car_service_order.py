@@ -1,7 +1,7 @@
 from typing import Any
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from ..enums import ServiceOrderLineType, ServiceOrderState
 
@@ -104,6 +104,15 @@ class CarServiceOrder(models.Model):
         currency_field="currency_id",
     )
 
+    _sql_constraints = [
+        ("mileage_positive", "CHECK(mileage >= 0)", "Mileage cannot be negative."),
+        (
+            "deadline_after_received",
+            "CHECK(date_deadline IS NULL OR date_deadline >= date_received)",
+            "The deadline cannot be earlier than the received date.",
+        ),
+    ]
+
     @api.depends("vehicle_id")
     def _compute_partner_id(self) -> None:
         """Copy the vehicle owner at order time, so selling the vehicle does not
@@ -121,15 +130,67 @@ class CarServiceOrder(models.Model):
             order.amount_parts = sum((order.line_ids - work_lines).mapped("price_subtotal"))
             order.amount_total = order.amount_work + order.amount_parts
 
+    @api.constrains("mileage", "vehicle_id", "date_received", "state")
+    def _check_mileage_not_rolled_back(self) -> None:
+        """Keep mileage non-decreasing across the orders of one vehicle.
+
+        Orders are ordered by received date, then by id. Cancelled orders and
+        orders without mileage are ignored, so a typo in a cancelled order does
+        not block later ones.
+
+        :raise ValidationError: an earlier order has higher mileage, or a later
+            one has lower mileage
+        """
+        for order in self:
+            if not order.mileage or order.state == State.CANCELLED:
+                continue
+            others = [
+                ("vehicle_id", "=", order.vehicle_id.id),
+                ("id", "!=", order.id),
+                ("state", "!=", State.CANCELLED.value),
+                ("mileage", ">", 0),
+            ]
+            received = order.date_received
+            earlier = [
+                "|",
+                ("date_received", "<", received),
+                "&",
+                ("date_received", "=", received),
+                ("id", "<", order.id),
+            ]
+            later = [
+                "|",
+                ("date_received", ">", received),
+                "&",
+                ("date_received", "=", received),
+                ("id", ">", order.id),
+            ]
+            if self.search_count(others + earlier + [("mileage", ">", order.mileage)], limit=1):
+                raise ValidationError(
+                    _(
+                        "Mileage of order %(order)s is lower than in an earlier order "
+                        "of vehicle %(vehicle)s.",
+                        order=order.name,
+                        vehicle=order.vehicle_id.display_name,
+                    )
+                )
+            if self.search_count(others + later + [("mileage", "<", order.mileage)], limit=1):
+                raise ValidationError(
+                    _(
+                        "Mileage of order %(order)s is higher than in a later order "
+                        "of vehicle %(vehicle)s.",
+                        order=order.name,
+                        vehicle=order.vehicle_id.display_name,
+                    )
+                )
+
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> "CarServiceOrder":
         for vals in vals_list:
             if vals.get("name", "/") == "/":
                 company = self.env["res.company"].browse(vals.get("company_id")) or self.env.company
                 vals["name"] = (
-                    self.env["ir.sequence"]
-                    .with_company(company)
-                    .next_by_code("car.service.order")
+                    self.env["ir.sequence"].with_company(company).next_by_code("car.service.order")
                     or "/"
                 )
         return super().create(vals_list)
@@ -158,16 +219,12 @@ class CarServiceOrder(models.Model):
     def _check_mechanic_assigned(self) -> None:
         for order in self:
             if not order.mechanic_id:
-                raise UserError(
-                    _("Assign a mechanic to order %(order)s first.", order=order.name)
-                )
+                raise UserError(_("Assign a mechanic to order %(order)s first.", order=order.name))
 
     def _check_has_lines(self) -> None:
         for order in self:
             if not order.line_ids:
-                raise UserError(
-                    _("Add work or parts to order %(order)s first.", order=order.name)
-                )
+                raise UserError(_("Add work or parts to order %(order)s first.", order=order.name))
 
     def _move_to(self, target: ServiceOrderState, **extra_vals: Any) -> None:
         """Move every order in self to the target stage, rejecting moves that

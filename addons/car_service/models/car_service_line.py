@@ -38,6 +38,11 @@ class CarServiceLine(models.Model):
         currency_field="currency_id",
     )
 
+    _sql_constraints = [
+        ("quantity_positive", "CHECK(quantity > 0)", "Quantity must be greater than zero."),
+        ("price_unit_positive", "CHECK(price_unit >= 0)", "Unit price cannot be negative."),
+    ]
+
     @api.depends("quantity", "price_unit")
     def _compute_price_subtotal(self) -> None:
         for line in self:

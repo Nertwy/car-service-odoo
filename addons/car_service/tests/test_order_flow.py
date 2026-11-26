@@ -1,8 +1,10 @@
 from typing import Any
 
 from odoo import fields
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
+from psycopg2 import IntegrityError
 
 
 @tagged("post_install", "-at_install")
@@ -118,3 +120,40 @@ class TestServiceOrderFlow(TransactionCase):
         order.action_reset_to_new()
         order.line_ids.price_unit = 350.0
         self.assertEqual(order.amount_total, 350.0)
+
+    @mute_logger("odoo.sql_db")
+    def test_invalid_numbers_and_dates_are_rejected(self) -> None:
+        order = self._create_order(date_received="2026-11-20")
+        invalid_writes = [
+            (order, {"mileage": -1}),
+            (order, {"date_deadline": "2026-11-19"}),
+        ]
+        line = self.env["car.service.line"].create({"order_id": order.id, "name": "Brakes"})
+        invalid_writes += [
+            (line, {"quantity": 0}),
+            (line, {"price_unit": -10.0}),
+        ]
+        for record, vals in invalid_writes:
+            with self.subTest(vals=vals), self.assertRaises(IntegrityError):
+                with self.env.cr.savepoint():
+                    record.write(vals)
+                    record.flush_recordset()
+
+    def test_mileage_cannot_drop_below_earlier_order(self) -> None:
+        self._create_order(date_received="2026-10-01", mileage=50000)
+        with self.assertRaises(ValidationError):
+            self._create_order(date_received="2026-11-01", mileage=49000)
+        later = self._create_order(date_received="2026-11-01", mileage=51000)
+        self.assertEqual(later.mileage, 51000)
+
+    def test_earlier_order_cannot_exceed_later_mileage(self) -> None:
+        earlier = self._create_order(date_received="2026-10-01", mileage=50000)
+        self._create_order(date_received="2026-11-01", mileage=51000)
+        with self.assertRaises(ValidationError):
+            earlier.mileage = 52000
+
+    def test_cancelled_order_mileage_is_ignored(self) -> None:
+        typo = self._create_order(date_received="2026-10-01", mileage=500000)
+        typo.action_cancel()
+        order = self._create_order(date_received="2026-11-01", mileage=50000)
+        self.assertEqual(order.mileage, 50000)
