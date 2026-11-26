@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 09:10+0000\n"
-"PO-Revision-Date: 2026-11-26 09:20+0000\n"
+"POT-Creation-Date: 2026-11-26 18:18+0000\n"
+"PO-Revision-Date: 2026-11-26 18:18+0000\n"
 "Last-Translator: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -17,10 +17,27 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Add work or parts to order %(order)s first."
+msgstr "Спочатку додайте роботи або запчастини до наряду %(order)s."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Assign a mechanic to order %(order)s first."
+msgstr "Спочатку призначте механіка на наряд %(order)s."
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__brand
 #: model_terms:ir.ui.view,arch_db:car_service.car_vehicle_view_search
 msgid "Brand"
 msgstr "Марка"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Cancel"
+msgstr "Скасувати"
 
 #. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_order__state__cancelled
@@ -46,6 +63,11 @@ msgstr "СТО: Механік"
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__company_id
 msgid "Company"
 msgstr "Компанія"
+
+#. module: car_service
+#: model:ir.model,name:car_service.model_res_partner
+msgid "Contact"
+msgstr ""
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__create_uid
@@ -79,9 +101,19 @@ msgid "Deadline"
 msgstr "Термін"
 
 #. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Deliver"
+msgstr "Видати"
+
+#. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_order__state__delivered
 msgid "Delivered"
 msgstr "Видано"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__date_delivered
+msgid "Delivered Date"
+msgstr "Дата видачі"
 
 #. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_order__state__diagnostics
@@ -144,6 +176,11 @@ msgid "Lines"
 msgstr "Роботи та запчастини"
 
 #. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Mark as Done"
+msgstr "Готово"
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__mechanic_id
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_search
 msgid "Mechanic"
@@ -153,6 +190,27 @@ msgstr "Механік"
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__mileage
 msgid "Mileage"
 msgstr "Пробіг"
+
+#. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_order_mileage_positive
+msgid "Mileage cannot be negative."
+msgstr "Пробіг не може бути відʼємним."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid ""
+"Mileage of order %(order)s is higher than in a later order of vehicle "
+"%(vehicle)s."
+msgstr "Пробіг у наряді %(order)s більший, ніж у пізнішому наряді авто %(vehicle)s."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid ""
+"Mileage of order %(order)s is lower than in an earlier order of vehicle "
+"%(vehicle)s."
+msgstr "Пробіг у наряді %(order)s менший, ніж у попередньому наряді авто %(vehicle)s."
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__model
@@ -180,6 +238,18 @@ msgid "Order"
 msgstr "Замовлення"
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Order %(order)s cannot move from %(current)s to %(target)s."
+msgstr "Наряд %(order)s не можна перевести з етапу «%(current)s» на етап «%(target)s»."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_line.py:0
+msgid "Order %(order)s is closed: its lines cannot change."
+msgstr "Наряд %(order)s закрито: його рядки змінювати не можна."
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__order_count
 msgid "Order Count"
 msgstr "Кількість замовлень"
@@ -204,9 +274,19 @@ msgid "Part"
 msgstr "Запчастина"
 
 #. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__amount_parts
+msgid "Parts"
+msgstr "Запчастини"
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__quantity
 msgid "Quantity"
 msgstr "Кількість"
+
+#. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_line_quantity_positive
+msgid "Quantity must be greater than zero."
+msgstr "Кількість має бути більшою за нуль."
 
 #. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_order__state__new
@@ -218,6 +298,11 @@ msgstr "Прийнято"
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__date_received
 msgid "Received Date"
 msgstr "Дата приймання"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Reopen"
+msgstr "Відкрити знову"
 
 #. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_order__state__repair
@@ -236,12 +321,27 @@ msgid "Service Order Line"
 msgstr "Рядок замовлення-наряду"
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/res_partner.py:0
 #: model:ir.actions.act_window,name:car_service.action_car_service_order
+#: model:ir.model.fields,field_description:car_service.field_res_partner__car_service_order_count
+#: model:ir.model.fields,field_description:car_service.field_res_users__car_service_order_count
 #: model:ir.ui.menu,name:car_service.car_service_menu_order
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_list
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_search
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
 msgid "Service Orders"
 msgstr "Замовлення-наряди"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Start Diagnostics"
+msgstr "Почати діагностику"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Start Repair"
+msgstr "Почати ремонт"
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__state
@@ -260,12 +360,18 @@ msgid "The VIN must be unique."
 msgstr "VIN має бути унікальним."
 
 #. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_order_deadline_after_received
+msgid "The deadline cannot be earlier than the received date."
+msgstr "Термін не може бути раніше дати прийому."
+
+#. module: car_service
 #: model:ir.model.constraint,message:car_service.constraint_car_vehicle_license_plate_uniq
 msgid "The license plate must be unique."
 msgstr "Державний номер має бути унікальним."
 
 #. module: car_service
-#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__amount_total
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_list
 msgid "Total"
 msgstr "Разом"
 
@@ -280,9 +386,14 @@ msgid "Unit Price"
 msgstr "Ціна"
 
 #. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_line_price_unit_positive
+msgid "Unit price cannot be negative."
+msgstr "Ціна за одиницю не може бути відʼємною."
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__vin
 msgid "VIN"
-msgstr ""
+msgstr "VIN"
 
 #. module: car_service
 #: model:ir.model,name:car_service.model_car_vehicle
@@ -300,6 +411,7 @@ msgid "Vehicles"
 msgstr "Автомобілі"
 
 #. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__amount_work
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_line__line_type__work
 msgid "Work"
 msgstr "Робота"
@@ -319,7 +431,3 @@ msgstr "Рік"
 #: code:addons/car_service/models/car_vehicle.py:0
 msgid "Year of manufacture must be between 1900 and %(max_year)s."
 msgstr "Рік випуску має бути між 1900 та %(max_year)s."
-
-#. module: car_service
-msgid "Service orders, CRM leads and maintenance reminders"
-msgstr "Замовлення-наряди, ліди CRM і нагадування про ТО"
