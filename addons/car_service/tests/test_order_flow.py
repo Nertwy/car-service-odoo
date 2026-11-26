@@ -157,3 +157,25 @@ class TestServiceOrderFlow(TransactionCase):
         typo.action_cancel()
         order = self._create_order(date_received="2026-11-01", mileage=50000)
         self.assertEqual(order.mileage, 50000)
+
+    def test_state_cannot_be_written_directly(self) -> None:
+        order = self._create_ready_order()
+        with self.assertRaises(UserError):
+            order.write({"state": "delivered"})
+        self.assertEqual(order.state, "new")
+
+    def test_line_cannot_move_into_closed_order(self) -> None:
+        closed = self._create_ready_order()
+        closed.action_cancel()
+        line = self._create_ready_order().line_ids
+        with self.assertRaises(UserError):
+            line.order_id = closed
+
+    def test_order_without_lines_cannot_be_delivered(self) -> None:
+        order = self._create_ready_order()
+        for action in ("start_diagnostics", "start_repair", "mark_done"):
+            getattr(order, f"action_{action}")()
+        order.line_ids.unlink()
+        with self.assertRaises(UserError):
+            order.action_deliver()
+        self.assertEqual(order.state, "done")

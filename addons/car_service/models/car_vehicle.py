@@ -1,4 +1,5 @@
 import re
+from typing import Any
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -69,6 +70,20 @@ class CarVehicle(models.Model):
                         max_year=max_year,
                     )
                 )
+
+    @api.model
+    def _search_display_name(self, operator: str, value: Any) -> Any:
+        """Match plates typed in either keyboard layout and with any spacing.
+
+        :param operator: domain operator applied to the display name
+        :param value: searched text, or a list of texts for 'in' operators
+        :return: domain on the license plate
+        """
+        if isinstance(value, str):
+            value = normalize_license_plate(value)
+        elif isinstance(value, list | tuple):
+            value = [normalize_license_plate(v) if isinstance(v, str) else v for v in value]
+        return super()._search_display_name(operator, value)
 
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> "CarVehicle":

@@ -391,6 +391,12 @@ msgid "Unit price cannot be negative."
 msgstr "Ціна за одиницю не може бути відʼємною."
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Use the stage buttons to change the status of an order."
+msgstr "Статус наряду змінюється лише кнопками етапів."
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__vin
 msgid "VIN"
 msgstr "VIN"
@@ -431,3 +437,7 @@ msgstr "Рік"
 #: code:addons/car_service/models/car_vehicle.py:0
 msgid "Year of manufacture must be between 1900 and %(max_year)s."
 msgstr "Рік випуску має бути між 1900 та %(max_year)s."
+
+#. module: car_service
+msgid "Service orders, CRM leads and maintenance reminders"
+msgstr "Замовлення-наряди, ліди CRM і нагадування про ТО"

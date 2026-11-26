@@ -133,3 +133,25 @@ class TestCarServiceModels(TransactionCase):
         action = self.owner.action_view_car_service_orders()
         orders = self.env["car.service.order"].search(action["domain"])
         self.assertEqual(orders.partner_id, self.owner)
+
+    def test_vehicle_is_found_by_plate_in_any_layout(self) -> None:
+        found = self.env["car.vehicle"].name_search("аа 1234")
+        self.assertEqual([vehicle_id for vehicle_id, _name in found], [self.vehicle.id])
+
+    def test_copied_order_takes_current_owner(self) -> None:
+        order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        buyer = self.env["res.partner"].create({"name": "Buyer"})
+        self.vehicle.owner_id = buyer
+        self.assertEqual(order.copy().partner_id, buyer)
+
+    def test_partner_form_opens_for_user_outside_car_service(self) -> None:
+        user = self.env["res.users"].create(
+            {
+                "name": "Sales User",
+                "login": "sales_user_no_car_service",
+                "groups_id": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
+        )
+        partner = self.owner.with_user(user)
+        partner.get_views([(False, "form")])
+        self.assertEqual(partner.read(["name"])[0]["name"], "Test Owner")

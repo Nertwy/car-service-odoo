@@ -44,6 +44,7 @@ class CarServiceOrder(models.Model):
         store=True,
         readonly=False,
         precompute=True,
+        copy=False,
         index=True,
     )
     mechanic_id = fields.Many2one(
@@ -208,6 +209,7 @@ class CarServiceOrder(models.Model):
         self._move_to(State.DONE)
 
     def action_deliver(self) -> None:
+        self._check_has_lines()
         self._move_to(State.DELIVERED, date_delivered=fields.Date.context_today(self))
 
     def action_cancel(self) -> None:
@@ -244,4 +246,9 @@ class CarServiceOrder(models.Model):
                         target=labels[target],
                     )
                 )
-        self.write({"state": target.value, **extra_vals})
+        self.with_context(car_service_stage_move=True).write({"state": target.value, **extra_vals})
+
+    def write(self, vals: dict) -> bool:
+        if "state" in vals and not self.env.context.get("car_service_stage_move"):
+            raise UserError(_("Use the stage buttons to change the status of an order."))
+        return super().write(vals)
