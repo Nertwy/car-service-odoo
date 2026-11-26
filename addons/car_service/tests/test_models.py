@@ -70,6 +70,16 @@ class TestCarServiceModels(TransactionCase):
         order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
         self.assertEqual(order.partner_id, self.owner)
 
+    def test_order_keeps_owner_after_vehicle_is_sold(self) -> None:
+        old_order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        buyer = self.env["res.partner"].create({"name": "Buyer"})
+
+        self.vehicle.owner_id = buyer
+        new_order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+
+        self.assertEqual(old_order.partner_id, self.owner)
+        self.assertEqual(new_order.partner_id, buyer)
+
     def test_line_subtotal(self) -> None:
         order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
         line = self.env["car.service.line"].create(

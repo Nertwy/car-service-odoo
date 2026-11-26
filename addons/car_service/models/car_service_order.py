@@ -22,11 +22,15 @@ class CarServiceOrder(models.Model):
         ondelete="restrict",
         index=True,
     )
+    # Snapshot of the owner at order time: selling the vehicle must not
+    # reassign its past orders to the new owner.
     partner_id = fields.Many2one(
         "res.partner",
         string="Owner",
-        related="vehicle_id.owner_id",
+        compute="_compute_partner_id",
         store=True,
+        readonly=False,
+        precompute=True,
         index=True,
     )
     mechanic_id = fields.Many2one(
@@ -67,6 +71,11 @@ class CarServiceOrder(models.Model):
         string="Currency",
         related="company_id.currency_id",
     )
+
+    @api.depends("vehicle_id")
+    def _compute_partner_id(self) -> None:
+        for order in self:
+            order.partner_id = order.vehicle_id.owner_id
 
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> "CarServiceOrder":
