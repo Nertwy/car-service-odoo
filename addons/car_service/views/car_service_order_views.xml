@@ -4,7 +4,7 @@
         <field name="name">car.service.order.list</field>
         <field name="model">car.service.order</field>
         <field name="arch" type="xml">
-            <list string="Замовлення-наряди">
+            <list string="Service Orders">
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="vehicle_id"/>
@@ -20,7 +20,7 @@
         <field name="name">car.service.order.form</field>
         <field name="model">car.service.order</field>
         <field name="arch" type="xml">
-            <form string="Замовлення-наряд">
+            <form string="Service Order">
                 <header>
                     <field
                         name="state"
@@ -49,7 +49,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Роботи та запчастини" name="lines">
+                        <page string="Work and Parts" name="lines">
                             <field name="line_ids">
                                 <list editable="bottom">
                                     <field name="line_type"/>
@@ -57,11 +57,11 @@
                                     <field name="quantity"/>
                                     <field name="price_unit"/>
                                     <field name="currency_id" column_invisible="True"/>
-                                    <field name="price_subtotal" sum="Разом"/>
+                                    <field name="price_subtotal" sum="Total"/>
                                 </list>
                             </field>
                         </page>
-                        <page string="Скарга клієнта" name="complaint">
+                        <page string="Customer Complaint" name="complaint">
                             <field name="complaint"/>
                         </page>
                     </notebook>
@@ -74,33 +74,33 @@
         <field name="name">car.service.order.search</field>
         <field name="model">car.service.order</field>
         <field name="arch" type="xml">
-            <search string="Замовлення-наряди">
+            <search string="Service Orders">
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="vehicle_id"/>
                 <field name="mechanic_id"/>
                 <filter
                     name="filter_my_orders"
-                    string="Мої замовлення"
+                    string="My Orders"
                     domain="[('mechanic_id', '=', uid)]"
                 />
                 <separator/>
-                <filter name="filter_new" string="Прийнято" domain="[('state', '=', 'new')]"/>
+                <filter name="filter_new" string="Received" domain="[('state', '=', 'new')]"/>
                 <filter
                     name="filter_in_progress"
-                    string="У роботі"
+                    string="In Progress"
                     domain="[('state', 'in', ('diagnostics', 'repair'))]"
                 />
-                <filter name="filter_done" string="Готово" domain="[('state', '=', 'done')]"/>
-                <group expand="0" string="Групувати за">
+                <filter name="filter_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Group By">
                     <filter
                         name="group_by_state"
-                        string="Статус"
+                        string="Status"
                         context="{'group_by': 'state'}"
                     />
                     <filter
                         name="group_by_mechanic"
-                        string="Механік"
+                        string="Mechanic"
                         context="{'group_by': 'mechanic_id'}"
                     />
                 </group>

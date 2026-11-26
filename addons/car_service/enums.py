@@ -1,0 +1,27 @@
+from enum import StrEnum
+
+
+class SelectionEnum(StrEnum):
+    """Base for enums that expose Odoo selection values and English labels."""
+
+    @classmethod
+    def selection(cls) -> list[tuple[str, str]]:
+        return [(member.value, member.name.replace("_", " ").title()) for member in cls]
+
+
+class ServiceOrderState(SelectionEnum):
+    """Lifecycle stages of a service order."""
+
+    RECEIVED = "new"
+    DIAGNOSTICS = "diagnostics"
+    REPAIR = "repair"
+    DONE = "done"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+
+
+class ServiceOrderLineType(SelectionEnum):
+    """Kinds of lines in a service order."""
+
+    WORK = "work"
+    PART = "part"

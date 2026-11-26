@@ -4,18 +4,18 @@ from odoo.exceptions import ValidationError
 
 class CarVehicle(models.Model):
     _name = "car.vehicle"
-    _description = "Автомобіль"
+    _description = "Vehicle"
     _rec_name = "license_plate"
     _order = "license_plate"
 
-    license_plate = fields.Char(string="Державний номер", required=True)
+    license_plate = fields.Char(string="License Plate", required=True)
     vin = fields.Char(string="VIN")
-    brand = fields.Char(string="Марка")
-    model = fields.Char(string="Модель")
-    year = fields.Integer(string="Рік")
+    brand = fields.Char(string="Brand")
+    model = fields.Char(string="Model")
+    year = fields.Integer(string="Year")
     owner_id = fields.Many2one(
         "res.partner",
-        string="Власник",
+        string="Owner",
         required=True,
         ondelete="restrict",
         index=True,
@@ -23,17 +23,17 @@ class CarVehicle(models.Model):
     order_ids = fields.One2many(
         "car.service.order",
         "vehicle_id",
-        string="Замовлення",
+        string="Orders",
     )
-    order_count = fields.Integer(string="Кількість замовлень", compute="_compute_order_count")
+    order_count = fields.Integer(string="Order Count", compute="_compute_order_count")
 
     _sql_constraints = [
         (
             "license_plate_uniq",
             "unique(license_plate)",
-            "Державний номер має бути унікальним.",
+            "The license plate must be unique.",
         ),
-        ("vin_uniq", "unique(vin)", "VIN має бути унікальним."),
+        ("vin_uniq", "unique(vin)", "The VIN must be unique."),
     ]
 
     @api.depends("order_ids")
@@ -48,7 +48,7 @@ class CarVehicle(models.Model):
             if vehicle.year and not 1900 <= vehicle.year <= max_year:
                 raise ValidationError(
                     _(
-                        "Рік випуску має бути між 1900 та %(max_year)s.",
+                        "Year of manufacture must be between 1900 and %(max_year)s.",
                         max_year=max_year,
                     )
                 )
@@ -76,7 +76,7 @@ class CarVehicle(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Замовлення"),
+            "name": _("Orders"),
             "res_model": "car.service.order",
             "view_mode": "list,form",
             "domain": [("vehicle_id", "=", self.id)],

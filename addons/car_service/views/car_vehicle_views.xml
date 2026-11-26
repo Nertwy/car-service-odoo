@@ -4,7 +4,7 @@
         <field name="name">car.vehicle.list</field>
         <field name="model">car.vehicle</field>
         <field name="arch" type="xml">
-            <list string="Автомобілі">
+            <list string="Vehicles">
                 <field name="license_plate"/>
                 <field name="vin"/>
                 <field name="brand"/>
@@ -19,7 +19,7 @@
         <field name="name">car.vehicle.form</field>
         <field name="model">car.vehicle</field>
         <field name="arch" type="xml">
-            <form string="Автомобіль">
+            <form string="Vehicle">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button
@@ -31,7 +31,7 @@
                             <field
                                 name="order_count"
                                 widget="statinfo"
-                                string="Замовлення"
+                                string="Orders"
                             />
                         </button>
                     </div>
@@ -48,7 +48,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Замовлення" name="orders">
+                        <page string="Orders" name="orders">
                             <field name="order_ids">
                                 <list>
                                     <field name="name"/>
@@ -67,14 +67,14 @@
         <field name="name">car.vehicle.search</field>
         <field name="model">car.vehicle</field>
         <field name="arch" type="xml">
-            <search string="Автомобілі">
+            <search string="Vehicles">
                 <field name="license_plate"/>
                 <field name="vin"/>
                 <field name="owner_id"/>
-                <group expand="0" string="Групувати за">
+                <group expand="0" string="Group By">
                     <filter
                         name="group_by_brand"
-                        string="Марка"
+                        string="Brand"
                         context="{'group_by': 'brand'}"
                     />
                 </group>

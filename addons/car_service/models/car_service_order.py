@@ -1,13 +1,15 @@
 from odoo import api, fields, models
 
+from ..enums import ServiceOrderState
+
 
 class CarServiceOrder(models.Model):
     _name = "car.service.order"
-    _description = "Замовлення-наряд"
+    _description = "Service Order"
     _order = "date_received desc, name desc"
 
     name = fields.Char(
-        string="Номер",
+        string="Number",
         default="/",
         copy=False,
         readonly=True,
@@ -15,61 +17,54 @@ class CarServiceOrder(models.Model):
     )
     vehicle_id = fields.Many2one(
         "car.vehicle",
-        string="Автомобіль",
+        string="Vehicle",
         required=True,
         ondelete="restrict",
         index=True,
     )
     partner_id = fields.Many2one(
         "res.partner",
-        string="Власник",
+        string="Owner",
         related="vehicle_id.owner_id",
         store=True,
         index=True,
     )
     mechanic_id = fields.Many2one(
         "res.users",
-        string="Механік",
+        string="Mechanic",
         domain=[("share", "=", False)],
         index=True,
     )
-    mileage = fields.Integer(string="Пробіг")
+    mileage = fields.Integer(string="Mileage")
     date_received = fields.Date(
-        string="Дата приймання",
+        string="Received Date",
         default=fields.Date.context_today,
         required=True,
         index=True,
     )
-    date_deadline = fields.Date(string="Термін")
-    complaint = fields.Text(string="Скарга клієнта")
+    date_deadline = fields.Date(string="Deadline")
+    complaint = fields.Text(string="Customer Complaint")
     state = fields.Selection(
-        string="Статус",
-        selection=[
-            ("new", "Прийнято"),
-            ("diagnostics", "Діагностика"),
-            ("repair", "Ремонт"),
-            ("done", "Готово"),
-            ("delivered", "Видано"),
-            ("cancelled", "Скасовано"),
-        ],
-        default="new",
+        string="Status",
+        selection=ServiceOrderState.selection(),
+        default=ServiceOrderState.RECEIVED.value,
         required=True,
         index=True,
     )
     line_ids = fields.One2many(
         "car.service.line",
         "order_id",
-        string="Роботи та запчастини",
+        string="Lines",
     )
     company_id = fields.Many2one(
         "res.company",
-        string="Компанія",
+        string="Company",
         required=True,
         default=lambda self: self.env.company,
     )
     currency_id = fields.Many2one(
         "res.currency",
-        string="Валюта",
+        string="Currency",
         related="company_id.currency_id",
     )
 

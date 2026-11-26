@@ -1,37 +1,36 @@
 from odoo import api, fields, models
 
+from ..enums import ServiceOrderLineType
+
 
 class CarServiceLine(models.Model):
     _name = "car.service.line"
-    _description = "Рядок замовлення-наряду"
+    _description = "Service Order Line"
 
     order_id = fields.Many2one(
         "car.service.order",
-        string="Замовлення",
+        string="Order",
         required=True,
         ondelete="cascade",
         index=True,
     )
     line_type = fields.Selection(
-        string="Тип",
-        selection=[
-            ("work", "Робота"),
-            ("part", "Запчастина"),
-        ],
+        string="Type",
+        selection=ServiceOrderLineType.selection(),
         required=True,
-        default="work",
+        default=ServiceOrderLineType.WORK.value,
     )
-    name = fields.Char(string="Назва", required=True)
-    quantity = fields.Float(string="Кількість", default=1.0, digits=(12, 2))
-    price_unit = fields.Monetary(string="Ціна", currency_field="currency_id")
+    name = fields.Char(string="Name", required=True)
+    quantity = fields.Float(string="Quantity", default=1.0, digits=(12, 2))
+    price_unit = fields.Monetary(string="Unit Price", currency_field="currency_id")
     currency_id = fields.Many2one(
         "res.currency",
-        string="Валюта",
+        string="Currency",
         related="order_id.currency_id",
         readonly=True,
     )
     price_subtotal = fields.Monetary(
-        string="Сума",
+        string="Subtotal",
         compute="_compute_price_subtotal",
         store=True,
         currency_field="currency_id",

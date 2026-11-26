@@ -1,7 +1,7 @@
 {
-    "name": "Автосервіс",
+    "name": "Car Service",
     "version": "18.0.1.0.0",
-    "summary": "Замовлення-наряди, ліді CRM та нагадування про ТО",
+    "summary": "Service orders, CRM leads and maintenance reminders",
     "author": "Nertwy",
     "license": "LGPL-3",
     "category": "Services",
