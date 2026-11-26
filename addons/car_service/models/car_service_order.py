@@ -1,6 +1,21 @@
-from odoo import api, fields, models
+from typing import Any
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from ..enums import ServiceOrderLineType, ServiceOrderState
+
+State = ServiceOrderState
+
+ALLOWED_TRANSITIONS: dict[str, set[str]] = {
+    State.RECEIVED: {State.DIAGNOSTICS, State.CANCELLED},
+    State.DIAGNOSTICS: {State.REPAIR, State.CANCELLED},
+    State.REPAIR: {State.DONE, State.CANCELLED},
+    State.DONE: {State.DELIVERED, State.CANCELLED},
+    State.DELIVERED: set(),
+    State.CANCELLED: {State.RECEIVED},
+}
+LOCKED_STATES: set[str] = {State.DELIVERED, State.CANCELLED}
 
 
 class CarServiceOrder(models.Model):
@@ -45,6 +60,7 @@ class CarServiceOrder(models.Model):
         index=True,
     )
     date_deadline = fields.Date(string="Deadline")
+    date_delivered = fields.Date(string="Delivered Date", readonly=True, copy=False)
     complaint = fields.Text(string="Customer Complaint")
     state = fields.Selection(
         string="Status",
@@ -117,3 +133,58 @@ class CarServiceOrder(models.Model):
                     or "/"
                 )
         return super().create(vals_list)
+
+    def action_start_diagnostics(self) -> None:
+        self._check_mechanic_assigned()
+        self._move_to(State.DIAGNOSTICS)
+
+    def action_start_repair(self) -> None:
+        self._check_mechanic_assigned()
+        self._move_to(State.REPAIR)
+
+    def action_mark_done(self) -> None:
+        self._check_has_lines()
+        self._move_to(State.DONE)
+
+    def action_deliver(self) -> None:
+        self._move_to(State.DELIVERED, date_delivered=fields.Date.context_today(self))
+
+    def action_cancel(self) -> None:
+        self._move_to(State.CANCELLED)
+
+    def action_reset_to_new(self) -> None:
+        self._move_to(State.RECEIVED)
+
+    def _check_mechanic_assigned(self) -> None:
+        for order in self:
+            if not order.mechanic_id:
+                raise UserError(
+                    _("Assign a mechanic to order %(order)s first.", order=order.name)
+                )
+
+    def _check_has_lines(self) -> None:
+        for order in self:
+            if not order.line_ids:
+                raise UserError(
+                    _("Add work or parts to order %(order)s first.", order=order.name)
+                )
+
+    def _move_to(self, target: ServiceOrderState, **extra_vals: Any) -> None:
+        """Move every order in self to the target stage, rejecting moves that
+        ALLOWED_TRANSITIONS does not list.
+
+        :param target: stage to move to
+        :param extra_vals: other values written together with the new stage
+        """
+        labels = dict(self._fields["state"]._description_selection(self.env))
+        for order in self:
+            if target not in ALLOWED_TRANSITIONS[order.state]:
+                raise UserError(
+                    _(
+                        "Order %(order)s cannot move from %(current)s to %(target)s.",
+                        order=order.name,
+                        current=labels[order.state],
+                        target=labels[target],
+                    )
+                )
+        self.write({"state": target.value, **extra_vals})
