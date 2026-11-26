@@ -88,6 +88,13 @@ class TestCarServiceModels(TransactionCase):
         )
         self.assertTrue(order.name.startswith("SB/"))
 
+    def test_company_without_own_sequence_uses_shared_one(self) -> None:
+        company = self.env["res.company"].create({"name": "Third Branch"})
+        order = self.env["car.service.order"].create(
+            {"vehicle_id": self.vehicle.id, "company_id": company.id}
+        )
+        self.assertTrue(order.name.startswith("ЗН/"))
+
     def test_order_owner_comes_from_vehicle(self) -> None:
         order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
         self.assertEqual(order.partner_id, self.owner)
