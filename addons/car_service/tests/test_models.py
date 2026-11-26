@@ -21,12 +21,18 @@ class TestCarServiceModels(TransactionCase):
         )
 
     def test_vehicle_normalizes_identifiers(self) -> None:
-        self.assertEqual(self.vehicle.license_plate, "AA 1234 BB")
+        self.assertEqual(self.vehicle.license_plate, "AA1234BB")
         self.assertEqual(self.vehicle.vin, "VIN123")
+
+    def test_license_plate_maps_cyrillic_to_latin(self) -> None:
+        vehicle = self.env["car.vehicle"].create(
+            {"license_plate": "ке-0001 ох", "owner_id": self.owner.id}
+        )
+        self.assertEqual(vehicle.license_plate, "KE0001OX")
 
     def test_vehicle_write_normalizes_identifiers(self) -> None:
         self.vehicle.write({"license_plate": " bb 0001 cc ", "vin": " vin999 "})
-        self.assertEqual(self.vehicle.license_plate, "BB 0001 CC")
+        self.assertEqual(self.vehicle.license_plate, "BB0001CC")
         self.assertEqual(self.vehicle.vin, "VIN999")
 
         self.vehicle.vin = "   "
@@ -47,7 +53,8 @@ class TestCarServiceModels(TransactionCase):
     def test_license_plate_is_unique(self) -> None:
         with self.assertRaises(IntegrityError), self.env.cr.savepoint():
             self.env["car.vehicle"].create(
-                {"license_plate": "AA 1234 BB", "owner_id": self.owner.id}
+                # Cyrillic spelling of the plate already stored in setUpClass.
+                {"license_plate": "АА 1234 ВВ", "owner_id": self.owner.id}
             )
 
     def test_vehicle_order_count(self) -> None:
