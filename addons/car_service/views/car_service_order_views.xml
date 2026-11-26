@@ -11,6 +11,8 @@
                 <field name="mechanic_id"/>
                 <field name="date_received"/>
                 <field name="date_deadline"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_total" sum="Total"/>
                 <field name="state"/>
             </list>
         </field>
@@ -57,9 +59,14 @@
                                     <field name="quantity"/>
                                     <field name="price_unit"/>
                                     <field name="currency_id" column_invisible="True"/>
-                                    <field name="price_subtotal" sum="Total"/>
+                                    <field name="price_subtotal"/>
                                 </list>
                             </field>
+                            <group class="oe_subtotal_footer" name="amounts">
+                                <field name="amount_work"/>
+                                <field name="amount_parts"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
                         </page>
                         <page string="Customer Complaint" name="complaint">
                             <field name="complaint"/>

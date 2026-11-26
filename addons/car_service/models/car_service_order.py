@@ -1,6 +1,6 @@
 from odoo import api, fields, models
 
-from ..enums import ServiceOrderState
+from ..enums import ServiceOrderLineType, ServiceOrderState
 
 
 class CarServiceOrder(models.Model):
@@ -71,11 +71,39 @@ class CarServiceOrder(models.Model):
         string="Currency",
         related="company_id.currency_id",
     )
+    amount_work = fields.Monetary(
+        string="Work",
+        compute="_compute_amounts",
+        store=True,
+        currency_field="currency_id",
+    )
+    amount_parts = fields.Monetary(
+        string="Parts",
+        compute="_compute_amounts",
+        store=True,
+        currency_field="currency_id",
+    )
+    amount_total = fields.Monetary(
+        string="Total",
+        compute="_compute_amounts",
+        store=True,
+        currency_field="currency_id",
+    )
 
     @api.depends("vehicle_id")
     def _compute_partner_id(self) -> None:
         for order in self:
             order.partner_id = order.vehicle_id.owner_id
+
+    @api.depends("line_ids.line_type", "line_ids.price_subtotal")
+    def _compute_amounts(self) -> None:
+        for order in self:
+            work_lines = order.line_ids.filtered(
+                lambda line: line.line_type == ServiceOrderLineType.WORK
+            )
+            order.amount_work = sum(work_lines.mapped("price_subtotal"))
+            order.amount_parts = sum((order.line_ids - work_lines).mapped("price_subtotal"))
+            order.amount_total = order.amount_work + order.amount_parts
 
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> "CarServiceOrder":
