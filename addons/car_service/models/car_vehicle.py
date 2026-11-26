@@ -3,14 +3,19 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-# Ukrainian plates use only the Cyrillic letters that look like Latin ones,
-# so a plate typed on a Ukrainian keyboard must match its Latin spelling.
 CYRILLIC_TO_LATIN = str.maketrans("АВСЕНІКМОРТХ", "ABCEHIKMOPTX")
 PLATE_SEPARATORS = re.compile(r"[\s\-]+")
 
 
 def normalize_license_plate(value: str) -> str:
-    """Return the canonical plate: upper case, Latin letters, no separators."""
+    """Return the canonical plate: upper case, Latin letters, no spaces or dashes.
+
+    Ukrainian plates use only Cyrillic letters that look like Latin ones, so the
+    same plate typed in either layout must produce one value.
+
+    :param value: plate as the user typed it
+    :return: normalized plate, empty if the input held only separators
+    """
     return PLATE_SEPARATORS.sub("", value).upper().translate(CYRILLIC_TO_LATIN)
 
 
@@ -77,13 +82,18 @@ class CarVehicle(models.Model):
 
     @api.model
     def _normalize_vals(self, vals: dict) -> None:
+        """Normalize the plate and VIN in vals in place before they are stored.
+
+        An empty VIN becomes False (NULL), otherwise the unique index would reject
+        the second vehicle without a VIN.
+
+        :param vals: values passed to create or write
+        """
         plate = vals.get("license_plate")
         if isinstance(plate, str):
             vals["license_plate"] = normalize_license_plate(plate) or False
         vin = vals.get("vin")
         if isinstance(vin, str):
-            # Store an empty VIN as NULL: a unique index would otherwise
-            # reject the second vehicle created without a VIN.
             vals["vin"] = vin.strip().upper() or False
 
     def action_view_orders(self) -> dict:

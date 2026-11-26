@@ -53,7 +53,6 @@ class TestCarServiceModels(TransactionCase):
     def test_license_plate_is_unique(self) -> None:
         with self.assertRaises(IntegrityError), self.env.cr.savepoint():
             self.env["car.vehicle"].create(
-                # Cyrillic spelling of the plate already stored in setUpClass.
                 {"license_plate": "АА 1234 ВВ", "owner_id": self.owner.id}
             )
 

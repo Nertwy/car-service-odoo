@@ -22,8 +22,6 @@ class CarServiceOrder(models.Model):
         ondelete="restrict",
         index=True,
     )
-    # Snapshot of the owner at order time: selling the vehicle must not
-    # reassign its past orders to the new owner.
     partner_id = fields.Many2one(
         "res.partner",
         string="Owner",
@@ -92,6 +90,8 @@ class CarServiceOrder(models.Model):
 
     @api.depends("vehicle_id")
     def _compute_partner_id(self) -> None:
+        """Copy the vehicle owner at order time, so selling the vehicle does not
+        move its past orders to the new owner."""
         for order in self:
             order.partner_id = order.vehicle_id.owner_id
 
@@ -109,8 +109,6 @@ class CarServiceOrder(models.Model):
     def create(self, vals_list: list[dict]) -> "CarServiceOrder":
         for vals in vals_list:
             if vals.get("name", "/") == "/":
-                # next_by_code picks the sequence of env.company, so switch to the
-                # order's company before drawing a number.
                 company = self.env["res.company"].browse(vals.get("company_id")) or self.env.company
                 vals["name"] = (
                     self.env["ir.sequence"]
