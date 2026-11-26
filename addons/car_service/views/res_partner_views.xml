@@ -11,7 +11,7 @@
                     type="object"
                     name="action_view_car_service_orders"
                     icon="fa-wrench"
-                    groups="car_service.group_car_service_manager,car_service.group_car_service_mechanic,base.group_system"
+                    groups="car_service.group_car_service_mechanic"
                 >
                     <field name="car_service_order_count" widget="statinfo" string="Service Orders"/>
                 </button>

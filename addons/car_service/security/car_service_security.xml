@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="group_car_service_manager" model="res.groups">
-        <field name="name">Car Service: Manager</field>
-        <field name="category_id" ref="base.module_category_services"/>
-    </record>
-
     <record id="group_car_service_mechanic" model="res.groups">
         <field name="name">Car Service: Mechanic</field>
         <field name="category_id" ref="base.module_category_services"/>
+    </record>
+
+    <record id="group_car_service_manager" model="res.groups">
+        <field name="name">Car Service: Manager</field>
+        <field name="category_id" ref="base.module_category_services"/>
+        <field name="implied_ids" eval="[(4, ref('group_car_service_mechanic'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 </odoo>

@@ -155,3 +155,19 @@ class TestCarServiceModels(TransactionCase):
         partner = self.owner.with_user(user)
         partner.get_views([(False, "form")])
         self.assertEqual(partner.read(["name"])[0]["name"], "Test Owner")
+
+    def test_manager_inherits_mechanic_access(self) -> None:
+        manager = self.env["res.users"].create(
+            {
+                "name": "Service Manager",
+                "login": "car_service_manager_only",
+                "groups_id": [(6, 0, [self.env.ref("car_service.group_car_service_manager").id])],
+            }
+        )
+        self.assertTrue(manager.has_group("car_service.group_car_service_mechanic"))
+        partner = self.owner.with_user(manager)
+        self.assertEqual(partner.car_service_order_count, 0)
+
+    def test_admin_is_car_service_manager(self) -> None:
+        admin = self.env.ref("base.user_admin")
+        self.assertTrue(admin.has_group("car_service.group_car_service_manager"))

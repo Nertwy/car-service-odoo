@@ -1,9 +1,5 @@
 from odoo import _, fields, models
 
-CAR_SERVICE_STAFF = (
-    "car_service.group_car_service_manager,car_service.group_car_service_mechanic,base.group_system"
-)
-
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
@@ -11,7 +7,7 @@ class ResPartner(models.Model):
     car_service_order_count = fields.Integer(
         string="Service Orders",
         compute="_compute_car_service_order_count",
-        groups=CAR_SERVICE_STAFF,
+        groups="car_service.group_car_service_mechanic",
     )
 
     def _compute_car_service_order_count(self) -> None:
