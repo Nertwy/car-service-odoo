@@ -12,6 +12,7 @@
         "data/ir_sequence_data.xml",
         "views/car_vehicle_views.xml",
         "views/car_service_order_views.xml",
+        "views/res_partner_views.xml",
         "views/car_service_menus.xml",
     ],
     "application": True,

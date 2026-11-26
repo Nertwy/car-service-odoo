@@ -113,3 +113,16 @@ class TestCarServiceModels(TransactionCase):
             }
         )
         self.assertEqual(line.price_subtotal, 1000.0)
+
+    def test_owner_history_stays_with_previous_owner(self) -> None:
+        self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        buyer = self.env["res.partner"].create({"name": "Buyer"})
+        self.vehicle.owner_id = buyer
+        self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+
+        self.assertEqual(self.owner.car_service_order_count, 1)
+        self.assertEqual(buyer.car_service_order_count, 1)
+        self.assertEqual(self.vehicle.order_count, 2)
+        action = self.owner.action_view_car_service_orders()
+        orders = self.env["car.service.order"].search(action["domain"])
+        self.assertEqual(orders.partner_id, self.owner)
