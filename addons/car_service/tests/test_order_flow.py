@@ -164,6 +164,29 @@ class TestServiceOrderFlow(TransactionCase):
             order.write({"state": "delivered"})
         self.assertEqual(order.state, "new")
 
+    def test_state_cannot_be_forced_through_context(self) -> None:
+        order = self._create_ready_order()
+        with self.assertRaises(UserError):
+            order.with_context(car_service_stage_move=True).write({"state": "delivered"})
+        self.assertEqual(order.state, "new")
+
+    def test_new_order_always_starts_as_received(self) -> None:
+        order = self._create_order(state="delivered")
+        self.assertEqual(order.state, "new")
+        order = (
+            self.env["car.service.order"]
+            .with_context(default_state="done")
+            .create({"vehicle_id": self.vehicle.id})
+        )
+        self.assertEqual(order.state, "new")
+
+    def test_copy_of_closed_order_starts_as_received(self) -> None:
+        order = self._create_ready_order()
+        order.action_cancel()
+        copy = order.copy()
+        self.assertEqual(copy.state, "new")
+        self.assertFalse(copy.date_delivered)
+
     def test_line_cannot_move_into_closed_order(self) -> None:
         closed = self._create_ready_order()
         closed.action_cancel()

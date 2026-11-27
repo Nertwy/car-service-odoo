@@ -68,6 +68,7 @@ class CarServiceOrder(models.Model):
         selection=ServiceOrderState.selection(),
         default=ServiceOrderState.RECEIVED.value,
         required=True,
+        copy=False,
         index=True,
     )
     line_ids = fields.One2many(
@@ -187,7 +188,16 @@ class CarServiceOrder(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> "CarServiceOrder":
+        """Create orders, always starting them at the first stage.
+
+        A stage given in the values or in a ``default_state`` context key is
+        ignored, so no order can skip the checks of the stage buttons.
+
+        :param vals_list: values of the orders to create
+        :return: created orders
+        """
         for vals in vals_list:
+            vals["state"] = State.RECEIVED.value
             if vals.get("name", "/") == "/":
                 company = self.env["res.company"].browse(vals.get("company_id")) or self.env.company
                 vals["name"] = (
@@ -246,9 +256,18 @@ class CarServiceOrder(models.Model):
                         target=labels[target],
                     )
                 )
-        self.with_context(car_service_stage_move=True).write({"state": target.value, **extra_vals})
+        super().write({"state": target.value, **extra_vals})
 
     def write(self, vals: dict) -> bool:
-        if "state" in vals and not self.env.context.get("car_service_stage_move"):
+        """Write values, refusing any direct change of the stage.
+
+        The stage moves only through ``_move_to``, which skips this method, so a
+        client cannot lift the restriction by passing a context key.
+
+        :param vals: values to write
+        :return: True
+        :raise UserError: vals contains the stage
+        """
+        if "state" in vals:
             raise UserError(_("Use the stage buttons to change the status of an order."))
         return super().write(vals)
