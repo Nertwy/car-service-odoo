@@ -1,6 +1,8 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from ..enums import ServiceOrderLineType
+from .car_service_order import LOCKED_STATES
 
 
 class CarServiceLine(models.Model):
@@ -36,7 +38,35 @@ class CarServiceLine(models.Model):
         currency_field="currency_id",
     )
 
+    _sql_constraints = [
+        ("quantity_positive", "CHECK(quantity > 0)", "Quantity must be greater than zero."),
+        ("price_unit_positive", "CHECK(price_unit >= 0)", "Unit price cannot be negative."),
+    ]
+
     @api.depends("quantity", "price_unit")
     def _compute_price_subtotal(self) -> None:
         for line in self:
             line.price_subtotal = line.quantity * line.price_unit
+
+    @api.model_create_multi
+    def create(self, vals_list: list[dict]) -> "CarServiceLine":
+        lines = super().create(vals_list)
+        lines._check_order_editable()
+        return lines
+
+    def write(self, vals: dict) -> bool:
+        self._check_order_editable()
+        result = super().write(vals)
+        self._check_order_editable()
+        return result
+
+    def unlink(self) -> bool:
+        self._check_order_editable()
+        return super().unlink()
+
+    def _check_order_editable(self) -> None:
+        for order in self.order_id:
+            if order.state in LOCKED_STATES:
+                raise UserError(
+                    _("Order %(order)s is closed: its lines cannot change.", order=order.name)
+                )

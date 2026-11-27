@@ -28,6 +28,7 @@ ignore = ["E501"]
 [tool.mypy]
 python_version = "3.12"
 files = ["addons"]
+exclude = ["addons/car_service/migrations/"]
 ignore_missing_imports = true
 follow_imports = "skip"
 check_untyped_defs = true

@@ -11,6 +11,8 @@
                 <field name="mechanic_id"/>
                 <field name="date_received"/>
                 <field name="date_deadline"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount_total" sum="Total"/>
                 <field name="state"/>
             </list>
         </field>
@@ -22,6 +24,46 @@
         <field name="arch" type="xml">
             <form string="Service Order">
                 <header>
+                    <button
+                        name="action_start_diagnostics"
+                        string="Start Diagnostics"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'new'"
+                    />
+                    <button
+                        name="action_start_repair"
+                        string="Start Repair"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'diagnostics'"
+                    />
+                    <button
+                        name="action_mark_done"
+                        string="Mark as Done"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'repair'"
+                    />
+                    <button
+                        name="action_deliver"
+                        string="Deliver"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'done'"
+                    />
+                    <button
+                        name="action_reset_to_new"
+                        string="Reopen"
+                        type="object"
+                        invisible="state != 'cancelled'"
+                    />
+                    <button
+                        name="action_cancel"
+                        string="Cancel"
+                        type="object"
+                        invisible="state in ('delivered', 'cancelled')"
+                    />
                     <field
                         name="state"
                         widget="statusbar"
@@ -43,6 +85,7 @@
                         <group>
                             <field name="date_received"/>
                             <field name="date_deadline"/>
+                            <field name="date_delivered" invisible="not date_delivered"/>
                             <field name="mileage"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="currency_id" invisible="1"/>
@@ -50,16 +93,21 @@
                     </group>
                     <notebook>
                         <page string="Work and Parts" name="lines">
-                            <field name="line_ids">
+                            <field name="line_ids" readonly="state in ('delivered', 'cancelled')">
                                 <list editable="bottom">
                                     <field name="line_type"/>
                                     <field name="name"/>
                                     <field name="quantity"/>
                                     <field name="price_unit"/>
                                     <field name="currency_id" column_invisible="True"/>
-                                    <field name="price_subtotal" sum="Total"/>
+                                    <field name="price_subtotal"/>
                                 </list>
                             </field>
+                            <group class="oe_subtotal_footer" name="amounts">
+                                <field name="amount_work"/>
+                                <field name="amount_parts"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
                         </page>
                         <page string="Customer Complaint" name="complaint">
                             <field name="complaint"/>

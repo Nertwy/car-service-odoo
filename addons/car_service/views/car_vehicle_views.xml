@@ -53,6 +53,7 @@
                                 <list>
                                     <field name="name"/>
                                     <field name="date_received"/>
+                                    <field name="partner_id"/>
                                     <field name="state"/>
                                 </list>
                             </field>
@@ -68,7 +69,7 @@
         <field name="model">car.vehicle</field>
         <field name="arch" type="xml">
             <search string="Vehicles">
-                <field name="license_plate"/>
+                <field name="license_plate" filter_domain="[('display_name', 'ilike', self)]"/>
                 <field name="vin"/>
                 <field name="owner_id"/>
                 <group expand="0" string="Group By">

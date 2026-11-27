@@ -53,7 +53,6 @@ class TestCarServiceModels(TransactionCase):
     def test_license_plate_is_unique(self) -> None:
         with self.assertRaises(IntegrityError), self.env.cr.savepoint():
             self.env["car.vehicle"].create(
-                # Cyrillic spelling of the plate already stored in setUpClass.
                 {"license_plate": "АА 1234 ВВ", "owner_id": self.owner.id}
             )
 
@@ -89,6 +88,13 @@ class TestCarServiceModels(TransactionCase):
         )
         self.assertTrue(order.name.startswith("SB/"))
 
+    def test_company_without_own_sequence_uses_shared_one(self) -> None:
+        company = self.env["res.company"].create({"name": "Third Branch"})
+        order = self.env["car.service.order"].create(
+            {"vehicle_id": self.vehicle.id, "company_id": company.id}
+        )
+        self.assertTrue(order.name.startswith("ЗН/"))
+
     def test_order_owner_comes_from_vehicle(self) -> None:
         order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
         self.assertEqual(order.partner_id, self.owner)
@@ -114,3 +120,54 @@ class TestCarServiceModels(TransactionCase):
             }
         )
         self.assertEqual(line.price_subtotal, 1000.0)
+
+    def test_owner_history_stays_with_previous_owner(self) -> None:
+        self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        buyer = self.env["res.partner"].create({"name": "Buyer"})
+        self.vehicle.owner_id = buyer
+        self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+
+        self.assertEqual(self.owner.car_service_order_count, 1)
+        self.assertEqual(buyer.car_service_order_count, 1)
+        self.assertEqual(self.vehicle.order_count, 2)
+        action = self.owner.action_view_car_service_orders()
+        orders = self.env["car.service.order"].search(action["domain"])
+        self.assertEqual(orders.partner_id, self.owner)
+
+    def test_vehicle_is_found_by_plate_in_any_layout(self) -> None:
+        found = self.env["car.vehicle"].name_search("аа 1234")
+        self.assertEqual([vehicle_id for vehicle_id, _name in found], [self.vehicle.id])
+
+    def test_copied_order_takes_current_owner(self) -> None:
+        order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
+        buyer = self.env["res.partner"].create({"name": "Buyer"})
+        self.vehicle.owner_id = buyer
+        self.assertEqual(order.copy().partner_id, buyer)
+
+    def test_partner_form_opens_for_user_outside_car_service(self) -> None:
+        user = self.env["res.users"].create(
+            {
+                "name": "Sales User",
+                "login": "sales_user_no_car_service",
+                "groups_id": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
+        )
+        partner = self.owner.with_user(user)
+        partner.get_views([(False, "form")])
+        self.assertEqual(partner.read(["name"])[0]["name"], "Test Owner")
+
+    def test_manager_inherits_mechanic_access(self) -> None:
+        manager = self.env["res.users"].create(
+            {
+                "name": "Service Manager",
+                "login": "car_service_manager_only",
+                "groups_id": [(6, 0, [self.env.ref("car_service.group_car_service_manager").id])],
+            }
+        )
+        self.assertTrue(manager.has_group("car_service.group_car_service_mechanic"))
+        partner = self.owner.with_user(manager)
+        self.assertEqual(partner.car_service_order_count, 0)
+
+    def test_admin_is_car_service_manager(self) -> None:
+        admin = self.env.ref("base.user_admin")
+        self.assertTrue(admin.has_group("car_service.group_car_service_manager"))

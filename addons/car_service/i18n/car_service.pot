@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 09:10+0000\n"
-"PO-Revision-Date: 2026-11-26 09:10+0000\n"
+"POT-Creation-Date: 2026-11-26 18:27+0000\n"
+"PO-Revision-Date: 2026-11-26 18:27+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -16,9 +16,26 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Add work or parts to order %(order)s first."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Assign a mechanic to order %(order)s first."
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__brand
 #: model_terms:ir.ui.view,arch_db:car_service.car_vehicle_view_search
 msgid "Brand"
+msgstr ""
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Cancel"
 msgstr ""
 
 #. module: car_service
@@ -44,6 +61,11 @@ msgstr ""
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__company_id
 msgid "Company"
+msgstr ""
+
+#. module: car_service
+#: model:ir.model,name:car_service.model_res_partner
+msgid "Contact"
 msgstr ""
 
 #. module: car_service
@@ -78,8 +100,18 @@ msgid "Deadline"
 msgstr ""
 
 #. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Deliver"
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_order__state__delivered
 msgid "Delivered"
+msgstr ""
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__date_delivered
+msgid "Delivered Date"
 msgstr ""
 
 #. module: car_service
@@ -143,6 +175,11 @@ msgid "Lines"
 msgstr ""
 
 #. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Mark as Done"
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__mechanic_id
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_search
 msgid "Mechanic"
@@ -151,6 +188,27 @@ msgstr ""
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__mileage
 msgid "Mileage"
+msgstr ""
+
+#. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_order_mileage_positive
+msgid "Mileage cannot be negative."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid ""
+"Mileage of order %(order)s is higher than in a later order of vehicle "
+"%(vehicle)s."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid ""
+"Mileage of order %(order)s is lower than in an earlier order of vehicle "
+"%(vehicle)s."
 msgstr ""
 
 #. module: car_service
@@ -179,6 +237,18 @@ msgid "Order"
 msgstr ""
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Order %(order)s cannot move from %(current)s to %(target)s."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_line.py:0
+msgid "Order %(order)s is closed: its lines cannot change."
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__order_count
 msgid "Order Count"
 msgstr ""
@@ -203,8 +273,18 @@ msgid "Part"
 msgstr ""
 
 #. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__amount_parts
+msgid "Parts"
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__quantity
 msgid "Quantity"
+msgstr ""
+
+#. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_line_quantity_positive
+msgid "Quantity must be greater than zero."
 msgstr ""
 
 #. module: car_service
@@ -216,6 +296,11 @@ msgstr ""
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__date_received
 msgid "Received Date"
+msgstr ""
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Reopen"
 msgstr ""
 
 #. module: car_service
@@ -235,11 +320,26 @@ msgid "Service Order Line"
 msgstr ""
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/res_partner.py:0
 #: model:ir.actions.act_window,name:car_service.action_car_service_order
+#: model:ir.model.fields,field_description:car_service.field_res_partner__car_service_order_count
+#: model:ir.model.fields,field_description:car_service.field_res_users__car_service_order_count
 #: model:ir.ui.menu,name:car_service.car_service_menu_order
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_list
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_search
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
 msgid "Service Orders"
+msgstr ""
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Start Diagnostics"
+msgstr ""
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Start Repair"
 msgstr ""
 
 #. module: car_service
@@ -259,12 +359,18 @@ msgid "The VIN must be unique."
 msgstr ""
 
 #. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_order_deadline_after_received
+msgid "The deadline cannot be earlier than the received date."
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.constraint,message:car_service.constraint_car_vehicle_license_plate_uniq
 msgid "The license plate must be unique."
 msgstr ""
 
 #. module: car_service
-#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__amount_total
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_list
 msgid "Total"
 msgstr ""
 
@@ -276,6 +382,17 @@ msgstr ""
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__price_unit
 msgid "Unit Price"
+msgstr ""
+
+#. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_service_line_price_unit_positive
+msgid "Unit price cannot be negative."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Use the stage buttons to change the status of an order."
 msgstr ""
 
 #. module: car_service
@@ -299,6 +416,7 @@ msgid "Vehicles"
 msgstr ""
 
 #. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__amount_work
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_line__line_type__work
 msgid "Work"
 msgstr ""

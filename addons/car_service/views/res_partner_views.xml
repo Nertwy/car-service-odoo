@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form" model="ir.ui.view">
+        <field name="name">res.partner.form.car.service</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button
+                    class="oe_stat_button"
+                    type="object"
+                    name="action_view_car_service_orders"
+                    icon="fa-wrench"
+                    groups="car_service.group_car_service_mechanic"
+                >
+                    <field name="car_service_order_count" widget="statinfo" string="Service Orders"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

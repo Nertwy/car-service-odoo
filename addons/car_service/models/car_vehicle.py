@@ -1,16 +1,22 @@
 import re
+from typing import Any
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-# Ukrainian plates use only the Cyrillic letters that look like Latin ones,
-# so a plate typed on a Ukrainian keyboard must match its Latin spelling.
 CYRILLIC_TO_LATIN = str.maketrans("АВСЕНІКМОРТХ", "ABCEHIKMOPTX")
 PLATE_SEPARATORS = re.compile(r"[\s\-]+")
 
 
 def normalize_license_plate(value: str) -> str:
-    """Return the canonical plate: upper case, Latin letters, no separators."""
+    """Return the canonical plate: upper case, Latin letters, no spaces or dashes.
+
+    Ukrainian plates use only Cyrillic letters that look like Latin ones, so the
+    same plate typed in either layout must produce one value.
+
+    :param value: plate as the user typed it
+    :return: normalized plate, empty if the input held only separators
+    """
     return PLATE_SEPARATORS.sub("", value).upper().translate(CYRILLIC_TO_LATIN)
 
 
@@ -65,6 +71,20 @@ class CarVehicle(models.Model):
                     )
                 )
 
+    @api.model
+    def _search_display_name(self, operator: str, value: Any) -> Any:
+        """Match plates typed in either keyboard layout and with any spacing.
+
+        :param operator: domain operator applied to the display name
+        :param value: searched text, or a list of texts for 'in' operators
+        :return: domain on the license plate
+        """
+        if isinstance(value, str):
+            value = normalize_license_plate(value)
+        elif isinstance(value, list | tuple):
+            value = [normalize_license_plate(v) if isinstance(v, str) else v for v in value]
+        return super()._search_display_name(operator, value)
+
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> "CarVehicle":
         for vals in vals_list:
@@ -77,13 +97,18 @@ class CarVehicle(models.Model):
 
     @api.model
     def _normalize_vals(self, vals: dict) -> None:
+        """Normalize the plate and VIN in vals in place before they are stored.
+
+        An empty VIN becomes False (NULL), otherwise the unique index would reject
+        the second vehicle without a VIN.
+
+        :param vals: values passed to create or write
+        """
         plate = vals.get("license_plate")
         if isinstance(plate, str):
             vals["license_plate"] = normalize_license_plate(plate) or False
         vin = vals.get("vin")
         if isinstance(vin, str):
-            # Store an empty VIN as NULL: a unique index would otherwise
-            # reject the second vehicle created without a VIN.
             vals["vin"] = vin.strip().upper() or False
 
     def action_view_orders(self) -> dict:
