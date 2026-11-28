@@ -1,4 +1,5 @@
 import logging
+import os
 from datetime import timedelta
 from typing import Any
 from urllib.parse import quote
@@ -15,6 +16,7 @@ TELEGRAM_API = "https://api.telegram.org/bot{token}/{method}"
 WHATSAPP_API = "https://graph.facebook.com/v21.0/{phone_number_id}/messages"
 WHATSAPP_LINK = "https://wa.me/{number}?text={text}"
 REQUEST_TIMEOUT = 10
+TELEGRAM_TOKEN_ENV = "TELEGRAM_BOT_TOKEN"
 Result = tuple[bool, Any]
 
 
@@ -101,7 +103,7 @@ class CarReminderService(models.AbstractModel):
         :param partners: partners that have a username but no chat id yet
         :return: number of partners that got a chat id
         """
-        token = self._param("car_service.telegram_bot_token")
+        token = self._telegram_token()
         wanted = {
             p.telegram_username.lower(): p
             for p in partners.sudo()
@@ -131,6 +133,20 @@ class CarReminderService(models.AbstractModel):
                 partner.telegram_chat_id = str(chat_id)
                 linked += 1
         return linked
+
+    @api.model
+    def _telegram_token(self) -> str:
+        """Return the Telegram bot token, kept out of the repository.
+
+        The ``car_service.telegram_bot_token`` system parameter wins when set, so a
+        token can be changed from the interface; otherwise the ``TELEGRAM_BOT_TOKEN``
+        variable from the ignored ``.env`` file is used.
+
+        :return: the token, empty if neither source has one
+        """
+        return self._param("car_service.telegram_bot_token") or os.environ.get(
+            TELEGRAM_TOKEN_ENV, ""
+        )
 
     @api.model
     def _unreachable_note(self, error: ReminderError) -> str:
@@ -248,7 +264,7 @@ class CarReminderService(models.AbstractModel):
 
     @api.model
     def _send_telegram(self, order: Any) -> Result:
-        token = self._param("car_service.telegram_bot_token")
+        token = self._telegram_token()
         if not token:
             return False, _("The Telegram bot is not configured.")
         partner = order.partner_id.sudo()

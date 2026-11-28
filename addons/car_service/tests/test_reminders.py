@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from typing import Any
 from unittest.mock import patch
@@ -173,6 +174,13 @@ class TestMaintenanceReminders(TransactionCase):
         cls.env.company.partner_id.lang = "en_US"
         cls.today = fields.Date.context_today(cls.env["car.service.order"])
         cls.Order = cls.env["car.service.order"]
+
+    def setUp(self) -> None:
+        super().setUp()
+        patcher = patch.dict(os.environ)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("TELEGRAM_BOT_TOKEN", None)
 
     def _channel(self, code: str) -> Any:
         return self.env.ref(f"car_service.reminder_channel_{code}")
@@ -483,6 +491,29 @@ class TestMaintenanceReminders(TransactionCase):
         self.Order._cron_create_maintenance_leads()
         self.assertFalse(order.reminder_sent)
         self.assertFalse(order.maintenance_lead_id)
+
+    def test_telegram_token_comes_from_the_environment(self) -> None:
+        os.environ["TELEGRAM_BOT_TOKEN"] = "ENVTOKEN"
+        self.owner.write(
+            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
+        )
+        self._delivered(200)
+        with patch(POST, return_value=FakeResponse({"ok": True})) as post:
+            self.Order._cron_create_maintenance_leads()
+
+        self.assertIn("botENVTOKEN/sendMessage", post.call_args.args[0])
+
+    def test_system_parameter_overrides_the_environment_token(self) -> None:
+        os.environ["TELEGRAM_BOT_TOKEN"] = "ENVTOKEN"
+        self.params.set_param("car_service.telegram_bot_token", "PARAMTOKEN")
+        self.owner.write(
+            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
+        )
+        self._delivered(200)
+        with patch(POST, return_value=FakeResponse({"ok": True})) as post:
+            self.Order._cron_create_maintenance_leads()
+
+        self.assertIn("botPARAMTOKEN/sendMessage", post.call_args.args[0])
 
     def test_telegram_group_chat_is_never_linked(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")

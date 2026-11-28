@@ -44,11 +44,12 @@
 WhatsApp, запрошення в календар телефону. Прострочені наряди cron позначає щодня й
 повідомляє механіка.
 
-Токени й інтервали лежать у системних параметрах Odoo з префіксом `car_service.`
-(Налаштування, режим розробника, Технічні, Системні параметри): `telegram_bot_token`,
-`whatsapp_token`, `whatsapp_phone_number_id`, `whatsapp_template`,
-`maintenance_interval_months`, `reminder_days_before`, `reminder_grace_days`.
-У коді, `.env` і `odoo.conf` їх немає.
+Токен Telegram-бота береться зі змінної `TELEGRAM_BOT_TOKEN` у `.env` (після зміни виконайте
+`make up`, щоб контейнер її побачив). Решта налаштувань лежить у системних параметрах Odoo з
+префіксом `car_service.` (Налаштування, режим розробника, Технічні, Системні параметри):
+`whatsapp_token`, `whatsapp_phone_number_id`, `whatsapp_template`, `maintenance_interval_months`,
+`reminder_days_before`, `reminder_grace_days`. Параметр `telegram_bot_token` теж працює й
+перекриває `.env`. У коді й `odoo.conf` токенів немає.
 
 ### Статус розробки
 
