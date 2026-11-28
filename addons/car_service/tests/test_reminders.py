@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import requests
 from odoo import fields
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
@@ -25,11 +25,12 @@ class FakeResponse:
         return self.payload
 
 
-def telegram_updates(username: str, chat_id: int, chat_type: str = "private") -> FakeResponse:
+def telegram_updates(
+    username: str, chat_id: int, chat_type: str = "private", text: str = ""
+) -> FakeResponse:
     chat = {"id": chat_id, "type": chat_type}
-    return FakeResponse(
-        {"ok": True, "result": [{"message": {"from": {"username": username}, "chat": chat}}]}
-    )
+    message = {"from": {"username": username}, "chat": chat, "text": text}
+    return FakeResponse({"ok": True, "result": [{"message": message}]})
 
 
 @tagged("post_install", "-at_install")
@@ -352,11 +353,17 @@ class TestMaintenanceReminders(TransactionCase):
             {"reminder_channel_ids": self._channel("telegram"), "telegram_username": "@Some_User"}
         )
         self._delivered(200)
-        responses = [telegram_updates("some_user", 777), FakeResponse({"ok": True})]
+        responses = [
+            telegram_updates("some_user", 777),
+            FakeResponse({"ok": True}),
+            FakeResponse({"ok": True}),
+        ]
         with patch(POST, side_effect=responses) as post:
             self.Order._cron_create_maintenance_leads()
 
         self.assertEqual(self.owner.telegram_chat_id, "777")
+        self.assertEqual(post.call_count, 3)
+        self.assertIn("is due for maintenance", post.call_args.kwargs["json"]["text"])
         self.assertEqual(post.call_args.kwargs["json"]["chat_id"], "777")
 
     def test_telegram_without_start_in_bot_is_reported(self) -> None:
@@ -605,3 +612,179 @@ class TestMaintenanceReminders(TransactionCase):
 
         self.assertFalse(first.is_overdue)
         self.assertTrue(second.is_overdue)
+
+    def _done_order(self, vehicle: Any = None) -> Any:
+        order = self.Order.create(
+            {
+                "vehicle_id": (vehicle or self.vehicle).id,
+                "mechanic_id": self.mechanic.id,
+                "line_ids": [(0, 0, {"name": "Oil change", "price_unit": 300.0})],
+            }
+        )
+        order.action_start_diagnostics()
+        order.action_start_repair()
+        order.action_mark_done()
+        return order
+
+    def test_ready_notice_is_emailed_once(self) -> None:
+        self.owner.reminder_channel_ids = self._channel("email")
+        order = self._done_order()
+
+        self.Order._cron_notify_ready()
+        self.Order._cron_notify_ready()
+
+        mails = self.env["mail.mail"].search([("email_to", "=", "owner@example.com")])
+        self.assertEqual(len(mails), 1)
+        self.assertIn("ready", mails.subject.lower())
+        self.assertIn("KA2222AA", mails.body_html)
+        self.assertTrue(order.ready_notified)
+        self.assertIn("Vehicle ready notification delivery", self._messages(order))
+
+    def _messages(self, record: Any) -> str:
+        return " ".join(record.message_ids.mapped("body"))
+
+    def test_ready_notice_has_no_calendar_event(self) -> None:
+        self.owner.reminder_channel_ids = self._channel("email") | self._channel("calendar")
+        self._done_order()
+        self.Order._cron_notify_ready()
+        self.assertFalse(self.env["calendar.event"].search([("partner_ids", "in", self.owner.id)]))
+
+    def test_ready_notice_is_skipped_for_delivered_orders(self) -> None:
+        self.owner.reminder_channel_ids = self._channel("email")
+        order = self._done_order()
+        order.action_deliver()
+        self.Order._cron_notify_ready()
+
+        self.assertFalse(order.ready_notified)
+        self.assertFalse(self.env["mail.mail"].search([("email_to", "=", "owner@example.com")]))
+
+    def test_marking_an_order_done_schedules_the_ready_cron(self) -> None:
+        cron = self.env.ref("car_service.ir_cron_notify_ready")
+        triggers = self.env["ir.cron.trigger"]
+        before = triggers.search_count([("cron_id", "=", cron.id)])
+        self._done_order()
+        self.assertEqual(triggers.search_count([("cron_id", "=", cron.id)]), before + 1)
+
+    def test_ready_notice_without_channels_sends_nothing(self) -> None:
+        order = self._done_order()
+        self.Order._cron_notify_ready()
+        self.assertTrue(order.ready_notified)
+        self.assertFalse(self.env["mail.mail"].search([("email_to", "=", "owner@example.com")]))
+
+    def test_ready_notice_text_goes_to_telegram(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        self.owner.write(
+            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
+        )
+        self._done_order()
+        with patch(POST, return_value=FakeResponse({"ok": True})) as post:
+            self.Order._cron_notify_ready()
+
+        text = post.call_args.kwargs["json"]["text"]
+        self.assertIn("is ready", text)
+        self.assertIn("KA2222AA", text)
+
+    def test_ready_notice_uses_its_own_whatsapp_template(self) -> None:
+        self.params.set_param("car_service.whatsapp_token", "WATOKEN")
+        self.params.set_param("car_service.whatsapp_phone_number_id", "1234567890")
+        self.params.set_param("car_service.whatsapp_template", "maintenance_tpl")
+        self.params.set_param("car_service.whatsapp_ready_template", "ready_tpl")
+        self.owner.reminder_channel_ids = self._channel("whatsapp")
+        self._done_order()
+        with patch(POST, return_value=FakeResponse({"messages": [{"id": "wamid"}]})) as post:
+            self.Order._cron_notify_ready()
+
+        template = post.call_args.kwargs["json"]["template"]
+        self.assertEqual(template["name"], "ready_tpl")
+        self.assertEqual(len(template["components"][0]["parameters"]), 1)
+
+    @mute_logger("odoo.addons.car_service.models.car_service_order")
+    def test_failed_ready_notice_is_not_repeated(self) -> None:
+        self.owner.reminder_channel_ids = self._channel("email")
+        order = self._done_order()
+        notify = "odoo.addons.car_service.models.car_reminder_service.CarReminderService.notify"
+        with patch(notify, side_effect=RuntimeError("boom")):
+            self.Order._cron_notify_ready()
+        self.Order._cron_notify_ready()
+
+        self.assertTrue(order.ready_notified)
+        self.assertFalse(self.env["mail.mail"].search([("email_to", "=", "owner@example.com")]))
+
+    def test_telegram_link_is_created_from_the_bot_name(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        response = FakeResponse({"ok": True, "result": {"username": "my_service_bot"}})
+        with patch(POST, return_value=response):
+            self.owner.action_create_telegram_link()
+
+        code = self.owner.telegram_link_code
+        self.assertTrue(code)
+        self.assertEqual(self.owner.telegram_link, f"https://t.me/my_service_bot?start={code}")
+
+    def test_telegram_link_needs_a_bot_token(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "")
+        with self.assertRaises(UserError):
+            self.owner.action_create_telegram_link()
+
+    def test_telegram_link_fails_clearly_when_the_bot_name_is_missing(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        with patch(POST, return_value=FakeResponse({"ok": False}, ok=False)):
+            with self.assertRaises(UserError):
+                self.owner.action_create_telegram_link()
+        self.assertFalse(self.owner.telegram_link_code)
+
+    def test_start_with_the_code_connects_the_chat_without_a_username(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        self.owner.write(
+            {"telegram_link_code": "abc123", "telegram_link": "https://t.me/b?start=abc123"}
+        )
+        updates = telegram_updates("anyone_at_all", 777, text="/start abc123")
+        with patch(POST, side_effect=[updates, FakeResponse({"ok": True})]) as post:
+            self.env["car.reminder.service"]._cron_link_telegram()
+
+        self.assertEqual(self.owner.telegram_chat_id, "777")
+        self.assertFalse(self.owner.telegram_link_code)
+        self.assertFalse(self.owner.telegram_link)
+        greeting = post.call_args.kwargs["json"]
+        self.assertEqual(greeting["chat_id"], "777")
+        self.assertIn("connected", greeting["text"])
+
+    def test_a_wrong_or_bare_code_does_not_connect_anyone(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        self.owner.telegram_link_code = "abc123"
+        for text in ("/start nope", "abc123", "/start"):
+            with patch(POST, return_value=telegram_updates("x_user", 777, text=text)):
+                self.env["car.reminder.service"].link_telegram_chats(self.owner)
+            self.assertFalse(self.owner.telegram_chat_id, text)
+
+    def test_a_code_sent_from_a_group_does_not_connect_the_chat(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        self.owner.telegram_link_code = "abc123"
+        updates = telegram_updates("x_user", -100, chat_type="group", text="/start abc123")
+        with patch(POST, return_value=updates):
+            self.env["car.reminder.service"].link_telegram_chats(self.owner)
+        self.assertFalse(self.owner.telegram_chat_id)
+
+    def test_linking_without_candidates_does_not_call_telegram(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        with patch(POST) as post:
+            linked = self.env["car.reminder.service"].link_telegram_chats(self.env["res.partner"])
+        self.assertEqual(linked, 0)
+        post.assert_not_called()
+
+    def test_a_customer_with_only_a_link_code_can_receive_after_connecting(self) -> None:
+        self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
+        self.owner.write(
+            {"reminder_channel_ids": self._channel("telegram"), "telegram_link_code": "abc123"}
+        )
+        self._done_order()
+        responses = [
+            telegram_updates("x_user", 888, text="/start abc123"),
+            FakeResponse({"ok": True}),
+            FakeResponse({"ok": True}),
+        ]
+        with patch(POST, side_effect=responses) as post:
+            self.Order._cron_notify_ready()
+
+        self.assertEqual(self.owner.telegram_chat_id, "888")
+        self.assertEqual(post.call_count, 3)
+        self.assertIn("is ready", post.call_args.kwargs["json"]["text"])

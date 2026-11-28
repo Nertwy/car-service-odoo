@@ -1,5 +1,6 @@
 import logging
 import os
+import secrets
 from datetime import timedelta
 from typing import Any
 from urllib.parse import quote
@@ -7,16 +8,21 @@ from urllib.parse import quote
 import requests
 from markupsafe import Markup, escape
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
+from ..enums import ReminderChannel
 from ..utils import normalize_phone
 
 _logger = logging.getLogger(__name__)
 
 TELEGRAM_API = "https://api.telegram.org/bot{token}/{method}"
+TELEGRAM_START_LINK = "https://t.me/{bot}?start={code}"
 WHATSAPP_API = "https://graph.facebook.com/v21.0/{phone_number_id}/messages"
 WHATSAPP_LINK = "https://wa.me/{number}?text={text}"
 REQUEST_TIMEOUT = 10
 TELEGRAM_TOKEN_ENV = "TELEGRAM_BOT_TOKEN"
+KIND_MAINTENANCE = "maintenance"
+KIND_READY = "ready"
 Result = tuple[bool, Any]
 
 
@@ -47,20 +53,25 @@ def post_json(url: str, **kwargs: Any) -> Any:
 
 class CarReminderService(models.AbstractModel):
     _name = "car.reminder.service"
-    _description = "Maintenance Reminder Delivery"
+    _description = "Customer Notification Delivery"
 
     @api.model
-    def notify(self, order: Any, lead: Any) -> None:
-        """Send the maintenance reminder through every channel the customer chose.
+    def notify(self, order: Any, target: Any, kind: str = KIND_MAINTENANCE) -> None:
+        """Send a notification through every channel the customer chose.
 
         A failing channel never stops the others: its error becomes a line in the
-        lead's chatter, so the manager sees what did not reach the customer.
+        report posted on ``target``, so the staff see what did not reach the customer.
+        The calendar channel only makes sense for a maintenance date, so a ready
+        notice skips it.
 
-        :param order: delivered service order the reminder is about
-        :param lead: CRM lead created for this reminder; receives the delivery report
+        :param order: service order the notification is about
+        :param target: record whose chatter receives the delivery report
+        :param kind: ``maintenance`` for a maintenance reminder, ``ready`` for a finished vehicle
         """
         partner = order.partner_id.sudo()
         channels = partner.reminder_channel_ids
+        if kind == KIND_READY:
+            channels = channels.filtered(lambda c: c.code != ReminderChannel.CALENDAR.value)
         if not channels:
             return
         service = self.with_context(lang=order.company_id.partner_id.lang or self.env.lang)
@@ -69,48 +80,58 @@ class CarReminderService(models.AbstractModel):
             handler = getattr(service, f"_send_{channel.code}")
             try:
                 with self.env.cr.savepoint():
-                    ok, note = handler(order)
+                    ok, note = handler(order, kind)
             except ReminderError as exc:
                 _logger.warning(
-                    "Reminder channel %s unreachable for order %s: %s",
-                    channel.code,
-                    order.name,
-                    exc,
+                    "Channel %s unreachable for order %s: %s", channel.code, order.name, exc
                 )
                 ok, note = False, service._unreachable_note(exc)
             except Exception:
-                _logger.exception(
-                    "Reminder channel %s failed for order %s", channel.code, order.name
-                )
+                _logger.exception("Channel %s failed for order %s", channel.code, order.name)
                 ok, note = False, _("Unexpected error, see the server log.")
             icon = "✅" if ok else "⚠️"
             report += Markup("<li>%s <b>%s</b>: %s</li>") % (icon, channel.name, note)
-        lead.message_post(
-            body=Markup("<p>%s</p><ul>%s</ul>")
-            % (service.env._("Maintenance reminder delivery:"), report),
+        heading = (
+            service.env._("Vehicle ready notification delivery:")
+            if kind == KIND_READY
+            else service.env._("Maintenance reminder delivery:")
+        )
+        target.message_post(
+            body=Markup("<p>%s</p><ul>%s</ul>") % (heading, report),
             message_type="comment",
             subtype_xmlid="mail.mt_note",
         )
 
     @api.model
-    def link_telegram_chats(self, partners: Any) -> int:
-        """Bind customers to their Telegram chat with the bot by username.
+    def link_telegram_chats(self, partners: Any = None) -> int:
+        """Bind customers to their Telegram chat with the bot.
 
         A bot can write only to a user who pressed Start in it, and Telegram then
-        reports that user's chat id in the bot's updates. Updates are matched to
-        partners by username, ignoring case.
+        reports that user's chat id in the bot's updates. A ``/start <code>`` message
+        matches the partner whose personal link carried that code; otherwise the
+        sender's username is matched to the partner's, ignoring case. Only private
+        chats are bound, so a message in a group never makes reminders go to the group.
 
-        :param partners: partners that have a username but no chat id yet
+        :param partners: partners to look for; by default every partner still waiting
+            for a link code or a chat
         :return: number of partners that got a chat id
         """
         token = self._telegram_token()
-        wanted = {
-            p.telegram_username.lower(): p
-            for p in partners.sudo()
-            if p.telegram_username and not p.telegram_chat_id
-        }
-        if not token or not wanted:
+        if partners is None:
+            partners = self.env["res.partner"].search(
+                [
+                    "|",
+                    ("telegram_link_code", "!=", False),
+                    "&",
+                    ("telegram_username", "!=", False),
+                    ("telegram_chat_id", "=", False),
+                ]
+            )
+        partners = partners.sudo().filtered(lambda p: not p.telegram_chat_id)
+        if not token or not partners:
             return 0
+        by_code = {p.telegram_link_code: p for p in partners if p.telegram_link_code}
+        by_name = {p.telegram_username.lower(): p for p in partners if p.telegram_username}
         response = post_json(
             TELEGRAM_API.format(token=token, method="getUpdates"),
             json={"allowed_updates": ["message"]},
@@ -120,19 +141,75 @@ class CarReminderService(models.AbstractModel):
         linked = 0
         for update in response.json().get("result", []):
             message = update.get("message") or {}
-            username = ((message.get("from") or {}).get("username") or "").lower()
             chat = message.get("chat") or {}
-            chat_id = chat.get("id")
-            partner = wanted.get(username)
-            if (
-                partner
-                and chat_id
-                and chat.get("type") == "private"
-                and not partner.telegram_chat_id
-            ):
-                partner.telegram_chat_id = str(chat_id)
+            if chat.get("type") != "private" or not chat.get("id"):
+                continue
+            text = (message.get("text") or "").strip()
+            username = ((message.get("from") or {}).get("username") or "").lower()
+            code = text.removeprefix("/start ").strip() if text.startswith("/start ") else ""
+            partner = by_code.get(code) or by_name.get(username)
+            if partner and not partner.telegram_chat_id:
+                self._link_telegram_chat(partner, str(chat["id"]), token)
                 linked += 1
         return linked
+
+    @api.model
+    def _link_telegram_chat(self, partner: Any, chat_id: str, token: str) -> None:
+        """Store the chat, drop the one-time link and greet the customer.
+
+        :param partner: partner who opened the bot
+        :param chat_id: id of the private chat
+        :param token: bot token
+        """
+        partner.write(
+            {"telegram_chat_id": chat_id, "telegram_link_code": False, "telegram_link": False}
+        )
+        lang = partner.lang or self.env.company.partner_id.lang or self.env.lang
+        text = self.with_context(lang=lang).env._(
+            "Telegram is connected. We will message you here about your vehicle."
+        )
+        try:
+            post_json(
+                TELEGRAM_API.format(token=token, method="sendMessage"),
+                json={"chat_id": chat_id, "text": text},
+            )
+        except ReminderError as exc:
+            _logger.warning("Telegram greeting for partner %s failed: %s", partner.id, exc)
+
+    @api.model
+    def _cron_link_telegram(self) -> None:
+        """Poll the bot so customers who tapped their link get bound within a minute."""
+        try:
+            self.link_telegram_chats()
+        except ReminderError as exc:
+            _logger.warning("Telegram link polling failed: %s", exc)
+
+    @api.model
+    def create_telegram_link(self, partner: Any) -> str:
+        """Give the partner a one-time ``t.me`` link that connects their chat.
+
+        The link carries a random code. When the customer taps it and presses Start,
+        the bot receives ``/start <code>`` and ``link_telegram_chats`` binds the chat,
+        so no username has to be typed in.
+
+        :param partner: customer to connect
+        :return: the link to hand to the customer
+        :raise UserError: the bot is not configured or Telegram cannot be reached
+        """
+        token = self._telegram_token()
+        if not token:
+            raise UserError(_("The Telegram bot is not configured."))
+        try:
+            response = post_json(TELEGRAM_API.format(token=token, method="getMe"))
+        except ReminderError as exc:
+            raise UserError(self._unreachable_note(exc)) from None
+        bot = (response.json().get("result") or {}).get("username")
+        if not (response.ok and bot):
+            raise UserError(_("Telegram did not return the bot name. Check the bot token."))
+        code = secrets.token_urlsafe(8)
+        link = TELEGRAM_START_LINK.format(bot=bot, code=code)
+        partner.sudo().write({"telegram_link_code": code, "telegram_link": link})
+        return link
 
     @api.model
     def _telegram_token(self) -> str:
@@ -187,13 +264,21 @@ class CarReminderService(models.AbstractModel):
         return f"{name} ({vehicle.license_plate})" if name else vehicle.license_plate
 
     @api.model
-    def _reminder_text(self, order: Any) -> str:
-        """Compose the plain-text reminder every channel sends.
+    def _message_text(self, order: Any, kind: str) -> str:
+        """Compose the plain-text message every channel sends.
 
-        :param order: delivered order the reminder is about
+        :param order: order the message is about
+        :param kind: ``maintenance`` or ``ready``
         :return: message in the customer's language
         """
-        return self._customer_env(order)._(
+        env = self._customer_env(order)
+        if kind == KIND_READY:
+            return env._(
+                "Hello, %(name)s! Your vehicle %(vehicle)s is ready. You can pick it up.",
+                name=order.partner_id.name,
+                vehicle=self._vehicle_label(order),
+            )
+        return env._(
             "Hello, %(name)s! Your vehicle %(vehicle)s is due for maintenance on %(date)s. "
             "Call us to book a visit.",
             name=order.partner_id.name,
@@ -202,7 +287,21 @@ class CarReminderService(models.AbstractModel):
         )
 
     @api.model
-    def _send_email(self, order: Any) -> Result:
+    def _message_subject(self, order: Any, kind: str) -> str:
+        """Compose the email subject in the customer's language.
+
+        :param order: order the message is about
+        :param kind: ``maintenance`` or ``ready``
+        :return: subject line
+        """
+        env = self._customer_env(order)
+        vehicle = self._vehicle_label(order)
+        if kind == KIND_READY:
+            return env._("Your vehicle is ready: %(vehicle)s", vehicle=vehicle)
+        return env._("Time for maintenance: %(vehicle)s", vehicle=vehicle)
+
+    @api.model
+    def _send_email(self, order: Any, kind: str) -> Result:
         partner = order.partner_id.sudo()
         if not partner.email:
             return False, _("The customer has no email address.")
@@ -211,11 +310,9 @@ class CarReminderService(models.AbstractModel):
             .sudo()
             .create(
                 {
-                    "subject": _(
-                        "Time for maintenance: %(vehicle)s", vehicle=self._vehicle_label(order)
-                    ),
+                    "subject": self._message_subject(order, kind),
                     "email_from": order.company_id.partner_id.email_formatted or False,
-                    "body_html": Markup("<p>%s</p>") % self._reminder_text(order),
+                    "body_html": Markup("<p>%s</p>") % self._message_text(order, kind),
                     "email_to": partner.email,
                 }
             )
@@ -230,7 +327,7 @@ class CarReminderService(models.AbstractModel):
         return True, _("Email queued for %(email)s.", email=partner.email)
 
     @api.model
-    def _send_calendar(self, order: Any) -> Result:
+    def _send_calendar(self, order: Any, kind: str) -> Result:
         """Invite the customer to an all-day event on the maintenance date.
 
         Odoo mails the invitation with an ICS file, which phone calendars import,
@@ -239,6 +336,7 @@ class CarReminderService(models.AbstractModel):
         has already passed moves the event to tomorrow.
 
         :param order: delivered order the reminder is about
+        :param kind: message kind, always ``maintenance`` for this channel
         :return: success flag and a note for the delivery report
         """
         partner = order.partner_id.sudo()
@@ -257,47 +355,49 @@ class CarReminderService(models.AbstractModel):
                 "stop_date": due,
                 "partner_ids": [(4, partner.id)],
                 "alarm_ids": [(4, self.env.ref("calendar.alarm_notif_5").id)],
-                "description": self._reminder_text(order),
+                "description": self._message_text(order, kind),
             }
         )
         return True, _("Calendar invitation sent to %(email)s.", email=partner.email)
 
     @api.model
-    def _send_telegram(self, order: Any) -> Result:
+    def _send_telegram(self, order: Any, kind: str) -> Result:
         token = self._telegram_token()
         if not token:
             return False, _("The Telegram bot is not configured.")
         partner = order.partner_id.sudo()
-        if not partner.telegram_chat_id and not partner.telegram_username:
-            return False, _("The customer has no Telegram username.")
+        has_way_to_link = partner.telegram_username or partner.telegram_link_code
+        if not partner.telegram_chat_id and not has_way_to_link:
+            return False, _("The customer has not connected Telegram.")
         if not partner.telegram_chat_id:
             self.link_telegram_chats(partner)
         if not partner.telegram_chat_id:
             return False, _("The customer has not pressed Start in the bot yet.")
         response = post_json(
             TELEGRAM_API.format(token=token, method="sendMessage"),
-            json={"chat_id": partner.telegram_chat_id, "text": self._reminder_text(order)},
+            json={"chat_id": partner.telegram_chat_id, "text": self._message_text(order, kind)},
         )
         if response.ok and response.json().get("ok"):
             return True, _("Message sent.")
         return False, _("Telegram refused the message: %(error)s", error=response.text)
 
     @api.model
-    def _send_whatsapp(self, order: Any) -> Result:
+    def _send_whatsapp(self, order: Any, kind: str) -> Result:
         """Send through the WhatsApp Cloud API, or give a manual click-to-chat link.
 
         The API needs a Meta business account. Without it, the report carries a
         wa.me link that opens the chat with the text filled in, so a manager can
-        send the reminder by hand.
+        send the message by hand.
 
-        :param order: delivered order the reminder is about
+        :param order: order the message is about
+        :param kind: ``maintenance`` or ``ready``
         :return: success flag and a note for the delivery report
         """
         partner = order.partner_id.sudo()
         number = normalize_phone(partner.mobile or partner.phone)
         if not number:
             return False, _("The customer has no phone number.")
-        text = self._reminder_text(order)
+        text = self._message_text(order, kind)
         token = self._param("car_service.whatsapp_token")
         phone_number_id = self._param("car_service.whatsapp_phone_number_id")
         if not (token and phone_number_id):
@@ -309,7 +409,7 @@ class CarReminderService(models.AbstractModel):
             )
         response = post_json(
             WHATSAPP_API.format(phone_number_id=phone_number_id),
-            json=self._whatsapp_payload(order, number, text),
+            json=self._whatsapp_payload(order, kind, number, text),
             headers={"Authorization": f"Bearer {token}"},
         )
         if response.ok and response.json().get("messages"):
@@ -317,21 +417,31 @@ class CarReminderService(models.AbstractModel):
         return False, _("WhatsApp refused the message: %(error)s", error=response.text)
 
     @api.model
-    def _whatsapp_payload(self, order: Any, number: str, text: str) -> dict:
+    def _whatsapp_payload(self, order: Any, kind: str, number: str, text: str) -> dict:
         """Build the Cloud API body: a template message when one is configured.
 
         Outside the 24-hour customer-service window WhatsApp delivers only approved
-        templates, so a template name in the settings is what makes reminders arrive.
+        templates, so a template name in the settings is what makes messages arrive.
+        A maintenance reminder uses ``car_service.whatsapp_template`` with the vehicle
+        and the date as variables; a ready notice uses
+        ``car_service.whatsapp_ready_template`` with the vehicle only.
 
-        :param order: delivered order the reminder is about
+        :param order: order the message is about
+        :param kind: ``maintenance`` or ``ready``
         :param number: recipient phone, digits only
-        :param text: plain-text reminder, used when no template is set
+        :param text: plain-text message, used when no template is set
         :return: JSON-serializable request body
         """
-        template = self._param("car_service.whatsapp_template")
+        ready = kind == KIND_READY
+        template = self._param(
+            "car_service.whatsapp_ready_template" if ready else "car_service.whatsapp_template"
+        )
         base = {"messaging_product": "whatsapp", "to": number}
         if not template:
             return {**base, "type": "text", "text": {"body": text}}
+        variables = [self._vehicle_label(order)]
+        if not ready:
+            variables.append(fields.Date.to_string(order.maintenance_due_date))
         return {
             **base,
             "type": "template",
@@ -341,13 +451,7 @@ class CarReminderService(models.AbstractModel):
                 "components": [
                     {
                         "type": "body",
-                        "parameters": [
-                            {"type": "text", "text": self._vehicle_label(order)},
-                            {
-                                "type": "text",
-                                "text": fields.Date.to_string(order.maintenance_due_date),
-                            },
-                        ],
+                        "parameters": [{"type": "text", "text": value} for value in variables],
                     }
                 ],
             },

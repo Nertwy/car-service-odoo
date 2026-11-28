@@ -122,6 +122,7 @@
                         </page>
                         <page string="Maintenance Reminder" name="reminder" invisible="not date_delivered">
                             <group>
+                                <field name="ready_notified"/>
                                 <field name="reminder_sent"/>
                                 <field name="maintenance_lead_id"/>
                             </group>

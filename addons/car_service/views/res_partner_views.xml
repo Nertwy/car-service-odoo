@@ -27,8 +27,15 @@
                             <field name="reminder_channel_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         </group>
                         <group string="Telegram">
-                            <field name="telegram_username" placeholder="username"/>
                             <field name="telegram_chat_id"/>
+                            <field name="telegram_link" widget="CopyClipboardURL" invisible="not telegram_link"/>
+                            <button
+                                name="action_create_telegram_link"
+                                string="Create Telegram link"
+                                type="object"
+                                invisible="telegram_chat_id"
+                            />
+                            <field name="telegram_username" placeholder="username"/>
                             <button
                                 name="action_link_telegram"
                                 string="Find Telegram chat"

@@ -40,6 +40,18 @@ class ResPartner(models.Model):
         copy=False,
         groups="car_service.group_car_service_mechanic",
     )
+    telegram_link_code = fields.Char(
+        string="Telegram Link Code",
+        copy=False,
+        index=True,
+        groups="car_service.group_car_service_mechanic",
+    )
+    telegram_link = fields.Char(
+        string="Telegram Link",
+        copy=False,
+        readonly=True,
+        groups="car_service.group_car_service_mechanic",
+    )
 
     def _compute_car_service_order_count(self) -> None:
         counts = dict(
@@ -96,6 +108,14 @@ class ResPartner(models.Model):
             "view_mode": "list,form",
             "domain": [("partner_id", "=", self.id)],
         }
+
+    def action_create_telegram_link(self) -> None:
+        """Make a personal link the customer taps to connect Telegram.
+
+        :raise UserError: the bot is not configured or cannot be reached
+        """
+        self.ensure_one()
+        self.env["car.reminder.service"].create_telegram_link(self)
 
     def action_link_telegram(self) -> dict:
         """Look for the customer's chat with the bot by their username.

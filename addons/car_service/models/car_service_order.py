@@ -98,6 +98,7 @@ class CarServiceOrder(models.Model):
         store=True,
     )
     reminder_sent = fields.Boolean(string="Reminder Sent", default=False, copy=False)
+    ready_notified = fields.Boolean(string="Ready Notice Sent", default=False, copy=False)
     maintenance_lead_id = fields.Many2one(
         "crm.lead",
         string="Maintenance Lead",
@@ -297,6 +298,7 @@ class CarServiceOrder(models.Model):
     def action_mark_done(self) -> None:
         self._check_has_lines()
         self._move_to(State.DONE)
+        self.env.ref("car_service.ir_cron_notify_ready")._trigger()
 
     def action_deliver(self) -> None:
         self._check_has_lines()
@@ -445,6 +447,29 @@ class CarServiceOrder(models.Model):
                     _logger.exception("Maintenance reminder failed for order %s", order.name)
                 self._commit_unless_testing()
             cron._notify_progress(done=done, remaining=len(orders) - done)
+
+    @api.model
+    def _cron_notify_ready(self) -> None:
+        """Tell customers their vehicle is ready, once per order.
+
+        Runs soon after an order is marked done (the button schedules it) and on a
+        short timer as a fallback. Sending happens here rather than in the button's
+        request, so a slow or failing channel never blocks the mechanic, and the flag is
+        committed before the first message goes out, so a retry cannot send it twice.
+        Orders already delivered are skipped: the customer has the vehicle.
+        """
+        orders = self.search(
+            [("state", "=", State.DONE.value), ("ready_notified", "=", False)],
+            order="id",
+        )
+        for order in orders:
+            order.ready_notified = True
+            self._commit_unless_testing()
+            try:
+                self.env["car.reminder.service"].notify(order, order, kind="ready")
+            except Exception:
+                _logger.exception("Ready notice failed for order %s", order.name)
+            self._commit_unless_testing()
 
     @api.model
     def _commit_unless_testing(self) -> None:

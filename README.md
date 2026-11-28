@@ -42,13 +42,16 @@
 Через 6 місяців після видачі (за 14 днів до дати) щоденний cron створює в CRM лід «Пора на ТО»
 і надсилає клієнтові нагадування каналами, які той обрав у картці контакту: пошта, Telegram,
 WhatsApp, запрошення в календар телефону. Прострочені наряди cron позначає щодня й
-повідомляє механіка.
+повідомляє механіка. Коли механік позначає наряд «Готово», клієнт отримує повідомлення
+«авто готове» тими самими каналами (крім календаря). Щоб підключити Telegram, у картці
+контакту натискають «Створити посилання Telegram» і дають його клієнтові: після одного
+натискання Start бот сам запамʼятовує чат, імʼя користувача не потрібне.
 
 Токен Telegram-бота береться зі змінної `TELEGRAM_BOT_TOKEN` у `.env` (після зміни виконайте
 `make up`, щоб контейнер її побачив). Решта налаштувань лежить у системних параметрах Odoo з
 префіксом `car_service.` (Налаштування, режим розробника, Технічні, Системні параметри):
-`whatsapp_token`, `whatsapp_phone_number_id`, `whatsapp_template`, `maintenance_interval_months`,
-`reminder_days_before`, `reminder_grace_days`. Параметр `telegram_bot_token` теж працює й
+`whatsapp_token`, `whatsapp_phone_number_id`, `whatsapp_template`, `whatsapp_ready_template`,
+`maintenance_interval_months`, `reminder_days_before`, `reminder_grace_days`. Параметр `telegram_bot_token` теж працює й
 перекриває `.env`. У коді й `odoo.conf` токенів немає.
 
 ### Статус розробки

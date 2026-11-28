@@ -42,4 +42,24 @@
         <field name="interval_type">days</field>
         <field name="user_id" ref="base.user_root"/>
     </record>
+
+    <record id="ir_cron_notify_ready" model="ir.cron">
+        <field name="name">Car Service: vehicle ready notices</field>
+        <field name="model_id" ref="model_car_service_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_notify_ready()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <record id="ir_cron_link_telegram" model="ir.cron">
+        <field name="name">Car Service: link Telegram chats</field>
+        <field name="model_id" ref="model_car_reminder_service"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_link_telegram()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
 </odoo>
