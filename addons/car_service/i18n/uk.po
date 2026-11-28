@@ -211,7 +211,7 @@ msgstr "Пробіг не може бути відʼємним."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Mileage of order %(order)s is higher than in a later order of vehicle "
 "%(vehicle)s."
@@ -219,7 +219,7 @@ msgstr "Пробіг у наряді %(order)s більший, ніж у піз�
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Mileage of order %(order)s is lower than in an earlier order of vehicle "
 "%(vehicle)s."
@@ -512,7 +512,7 @@ msgstr "Календар"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Calendar invitation sent to %(email)s."
 msgstr "Запрошення в календар надіслано на %(email)s."
 
@@ -539,19 +539,19 @@ msgstr "Електронна пошта"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Email could not be sent: %(reason)s"
 msgstr "Лист не вдалося надіслати: %(reason)s"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Email queued for %(email)s."
 msgstr "Лист для %(email)s поставлено в чергу."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Email sent to %(email)s."
 msgstr "Лист надіслано на %(email)s."
 
@@ -634,13 +634,13 @@ msgstr "Пора на ТО: %(plate)s"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Maintenance reminder delivery:"
 msgstr "Доставка нагадування про ТО:"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Maintenance: %(vehicle)s"
 msgstr "ТО: %(vehicle)s"
 
@@ -651,7 +651,7 @@ msgstr "Помилка доставки повідомлення"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Message sent."
 msgstr "Повідомлення надіслано."
 
@@ -803,13 +803,13 @@ msgstr "Чат Telegram привʼязано."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Telegram refused the message: %(error)s"
 msgstr "Telegram відхилив повідомлення: %(error)s"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The Telegram bot is not configured."
 msgstr "Бот Telegram не налаштовано."
 
@@ -826,31 +826,31 @@ msgstr "Код каналу має бути унікальним."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has no Telegram username."
 msgstr "У клієнта немає імені користувача Telegram."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has no email address."
 msgstr "У клієнта немає адреси електронної пошти."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has no phone number."
 msgstr "У клієнта немає номера телефону."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has not pressed Start in the bot yet."
 msgstr "Клієнт ще не натиснув Start у боті."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Time for maintenance: %(vehicle)s"
 msgstr "Пора на ТО: %(vehicle)s"
 
@@ -876,13 +876,13 @@ msgstr "WhatsApp"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "WhatsApp is not configured. Send it by hand:"
 msgstr "WhatsApp не налаштовано. Надішліть вручну:"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "WhatsApp refused the message: %(error)s"
 msgstr "WhatsApp відхилив повідомлення: %(error)s"
 
@@ -893,7 +893,7 @@ msgstr "WhatsApp"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "open chat"
 msgstr "відкрити чат"
 
@@ -904,7 +904,7 @@ msgstr "імʼя_користувача"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Hello, %(name)s! Your vehicle %(vehicle)s is due for maintenance on "
 "%(date)s. Call us to book a visit."
@@ -937,7 +937,7 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "The customer has no email address, so no calendar invitation can be sent."
 msgstr ""
@@ -946,13 +946,13 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The service is unreachable (%(kind)s)."
 msgstr "Сервіс недоступний (%(kind)s)."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Unexpected error, see the server log."
 msgstr "Неочікувана помилка, дивіться журнал сервера."
 
@@ -978,7 +978,7 @@ msgstr "Доставка повідомлень клієнтам"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Hello, %(name)s! Your vehicle %(vehicle)s is ready. You can pick it up."
 msgstr "Вітаємо, %(name)s! Ваше авто %(vehicle)s готове. Можете забирати."
@@ -1002,30 +1002,30 @@ msgstr "Код посилання Telegram"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Telegram did not return the bot name. Check the bot token."
 msgstr "Telegram не повернув імʼя бота. Перевірте токен бота."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Telegram is connected. We will message you here about your vehicle."
 msgstr "Telegram підключено. Ми повідомлятимемо вас тут про ваше авто."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has not connected Telegram."
 msgstr "Клієнт не підключив Telegram."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Vehicle ready notification delivery:"
 msgstr "Доставка повідомлення «авто готове»:"
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Your vehicle is ready: %(vehicle)s"
 msgstr "Ваше авто готове: %(vehicle)s"

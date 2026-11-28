@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 16:45+0000\n"
-"PO-Revision-Date: 2026-11-28 16:45+0000\n"
+"POT-Creation-Date: 2026-11-28 16:55+0000\n"
+"PO-Revision-Date: 2026-11-28 16:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -79,7 +79,7 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Calendar invitation sent to %(email)s."
 msgstr ""
 
@@ -236,19 +236,19 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Email could not be sent: %(reason)s"
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Email queued for %(email)s."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Email sent to %(email)s."
 msgstr ""
 
@@ -285,7 +285,7 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Hello, %(name)s! Your vehicle %(vehicle)s is due for maintenance on "
 "%(date)s. Call us to book a visit."
@@ -293,7 +293,7 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Hello, %(name)s! Your vehicle %(vehicle)s is ready. You can pick it up."
 msgstr ""
@@ -397,13 +397,13 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Maintenance reminder delivery:"
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Maintenance: %(vehicle)s"
 msgstr ""
 
@@ -425,7 +425,7 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Message sent."
 msgstr ""
 
@@ -773,25 +773,25 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Telegram did not return the bot name. Check the bot token."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Telegram is connected. We will message you here about your vehicle."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Telegram refused the message: %(error)s"
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The Telegram bot is not configured."
 msgstr ""
 
@@ -813,32 +813,32 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "The customer has no email address, so no calendar invitation can be sent."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has no email address."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has no phone number."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has not connected Telegram."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The customer has not pressed Start in the bot yet."
 msgstr ""
 
@@ -854,13 +854,13 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "The service is unreachable (%(kind)s)."
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Time for maintenance: %(vehicle)s"
 msgstr ""
 
@@ -882,7 +882,7 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Unexpected error, see the server log."
 msgstr ""
 
@@ -921,7 +921,7 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Vehicle ready notification delivery:"
 msgstr ""
 
@@ -950,13 +950,13 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "WhatsApp is not configured. Send it by hand:"
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "WhatsApp refused the message: %(error)s"
 msgstr ""
 
@@ -989,13 +989,13 @@ msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "Your vehicle is ready: %(vehicle)s"
 msgstr ""
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid "open chat"
 msgstr ""
 
