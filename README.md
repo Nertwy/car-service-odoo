@@ -42,8 +42,13 @@
 Через 6 місяців після видачі (за 14 днів до дати) щоденний cron створює в CRM лід «Пора на ТО»
 і надсилає клієнтові нагадування каналами, які той обрав у картці контакту: пошта, Telegram,
 WhatsApp, запрошення в календар телефону. Прострочені наряди cron позначає щодня й
-повідомляє механіка. Налаштування й перевірка каналів описані в
-[docs/stage-3-crm-reminders.md](docs/stage-3-crm-reminders.md).
+повідомляє механіка.
+
+Токени й інтервали лежать у системних параметрах Odoo з префіксом `car_service.`
+(Налаштування, режим розробника, Технічні, Системні параметри): `telegram_bot_token`,
+`whatsapp_token`, `whatsapp_phone_number_id`, `whatsapp_template`,
+`maintenance_interval_months`, `reminder_days_before`, `reminder_grace_days`.
+У коді, `.env` і `odoo.conf` їх немає.
 
 ### Статус розробки
 
