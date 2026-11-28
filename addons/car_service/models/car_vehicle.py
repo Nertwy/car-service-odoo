@@ -14,8 +14,11 @@ def normalize_license_plate(value: str) -> str:
     Ukrainian plates use only Cyrillic letters that look like Latin ones, so the
     same plate typed in either layout must produce one value.
 
-    :param value: plate as the user typed it
-    :return: normalized plate, empty if the input held only separators
+    Args:
+        value: plate as the user typed it
+
+    Returns:
+        normalized plate, empty if the input held only separators
     """
     return PLATE_SEPARATORS.sub("", value).upper().translate(CYRILLIC_TO_LATIN)
 
@@ -67,6 +70,7 @@ class CarVehicle(models.Model):
     @api.constrains("year")
     def _check_year(self) -> None:
         max_year = fields.Date.today().year + 1
+
         for vehicle in self:
             if vehicle.year and not 1900 <= vehicle.year <= max_year:
                 raise ValidationError(
@@ -80,24 +84,30 @@ class CarVehicle(models.Model):
     def _search_display_name(self, operator: str, value: Any) -> Any:
         """Match plates typed in either keyboard layout and with any spacing.
 
-        :param operator: domain operator applied to the display name
-        :param value: searched text, or a list of texts for 'in' operators
-        :return: domain on the license plate
+        Args:
+            operator: domain operator applied to the display name
+            value: searched text, or a list of texts for 'in' operators
+
+        Returns:
+            domain on the license plate
         """
         if isinstance(value, str):
             value = normalize_license_plate(value)
         elif isinstance(value, list | tuple):
             value = [normalize_license_plate(v) if isinstance(v, str) else v for v in value]
+
         return super()._search_display_name(operator, value)
 
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> "CarVehicle":
         for vals in vals_list:
             self._normalize_vals(vals)
+
         return super().create(vals_list)
 
     def write(self, vals: dict) -> bool:
         self._normalize_vals(vals)
+
         return super().write(vals)
 
     @api.model
@@ -107,17 +117,20 @@ class CarVehicle(models.Model):
         An empty VIN becomes False (NULL), otherwise the unique index would reject
         the second vehicle without a VIN.
 
-        :param vals: values passed to create or write
+        Args:
+            vals: values passed to create or write
         """
         plate = vals.get("license_plate")
         if isinstance(plate, str):
             vals["license_plate"] = normalize_license_plate(plate) or False
+
         vin = vals.get("vin")
         if isinstance(vin, str):
             vals["vin"] = vin.strip().upper() or False
 
     def action_view_orders(self) -> dict:
         self.ensure_one()
+
         return {
             "type": "ir.actions.act_window",
             "name": _("Orders"),

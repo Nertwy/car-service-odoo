@@ -12,8 +12,11 @@ TELEGRAM_USERNAME = re.compile(r"[A-Za-z0-9_]{5,32}")
 def normalize_telegram_username(value: str) -> str:
     """Return a Telegram username without spaces and the leading ``@``.
 
-    :param value: username as the user typed it
-    :return: bare username, empty if the input held only spaces or ``@``
+    Args:
+        value: username as the user typed it
+
+    Returns:
+        bare username, empty if the input held only spaces or ``@``
     """
     return value.strip().lstrip("@").strip()
 
@@ -59,6 +62,7 @@ class ResPartner(models.Model):
                 [("partner_id", "in", self.ids)], ["partner_id"], ["__count"]
             )
         )
+
         for partner in self:
             partner.car_service_order_count = counts.get(partner, 0)
 
@@ -78,6 +82,7 @@ class ResPartner(models.Model):
                 vals["telegram_username"] = (
                     normalize_telegram_username(vals["telegram_username"]) or False
                 )
+
         return super().create(vals_list)
 
     def write(self, vals: dict) -> bool:
@@ -86,21 +91,27 @@ class ResPartner(models.Model):
         A chat id belongs to the account that pressed Start in the bot, so it stays
         valid only while the username does.
 
-        :param vals: values to write
-        :return: True
+        Args:
+            vals: values to write
+
+        Returns:
+            True
         """
         if "telegram_username" in vals:
             raw = vals["telegram_username"]
             username = (normalize_telegram_username(raw) if isinstance(raw, str) else raw) or False
             vals = {**vals, "telegram_username": username}
+
             if "telegram_chat_id" not in vals:
                 changed = self.filtered(lambda p: p.telegram_username != username)
                 if changed:
                     super(ResPartner, changed).write({"telegram_chat_id": False})
+
         return super().write(vals)
 
     def action_view_car_service_orders(self) -> dict:
         self.ensure_one()
+
         return {
             "type": "ir.actions.act_window",
             "name": _("Service Orders"),
@@ -112,17 +123,21 @@ class ResPartner(models.Model):
     def action_create_telegram_link(self) -> None:
         """Make a personal link the customer taps to connect Telegram.
 
-        :raise UserError: the bot is not configured or cannot be reached
+        Raises:
+            UserError: the bot is not configured or cannot be reached
         """
         self.ensure_one()
+
         self.env["car.reminder.service"].create_telegram_link(self)
 
     def action_link_telegram(self) -> dict:
         """Look for the customer's chat with the bot by their username.
 
-        :return: client notification telling whether the chat was found
+        Returns:
+            client notification telling whether the chat was found
         """
         self.ensure_one()
+
         try:
             linked = self.env["car.reminder.service"].link_telegram_chats(self)
         except ReminderError as exc:
@@ -135,6 +150,7 @@ class ResPartner(models.Model):
                     "sticky": False,
                 },
             }
+
         if linked:
             message, kind = _("Telegram chat linked."), "success"
         else:
@@ -142,6 +158,7 @@ class ResPartner(models.Model):
                 _("No chat found. The customer must press Start in the bot first."),
                 "warning",
             )
+
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

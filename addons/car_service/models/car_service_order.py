@@ -152,8 +152,10 @@ class CarServiceOrder(models.Model):
 
     @api.depends("vehicle_id")
     def _compute_partner_id(self) -> None:
-        """Copy the vehicle owner at order time, so selling the vehicle does not
-        move its past orders to the new owner."""
+        """Copy the vehicle owner at order time.
+
+        Selling the vehicle then does not move its past orders to the new owner.
+        """
         for order in self:
             order.partner_id = order.vehicle_id.owner_id
 
@@ -165,6 +167,7 @@ class CarServiceOrder(models.Model):
         a deadline passed overnight: ``_cron_update_overdue`` catches those daily.
         """
         today = fields.Date.context_today(self)
+
         for order in self:
             order.is_overdue = bool(
                 order.date_deadline and order.date_deadline < today and order.state in OPEN_STATES
@@ -180,6 +183,7 @@ class CarServiceOrder(models.Model):
         months = self._get_int_param(
             "car_service.maintenance_interval_months", DEFAULT_MAINTENANCE_MONTHS, minimum=1
         )
+
         for order in self:
             order.maintenance_due_date = (
                 order.date_delivered + relativedelta(months=months)
@@ -191,16 +195,21 @@ class CarServiceOrder(models.Model):
     def _get_int_param(self, key: str, default: int, minimum: int = 0) -> int:
         """Read an integer system parameter, falling back when it is unset or unusable.
 
-        :param key: parameter name
-        :param default: value used when the parameter is missing, not a number or too small
-        :param minimum: smallest accepted value
-        :return: the parameter as an integer
+        Args:
+            key: parameter name
+            default: value used when the parameter is missing, not a number or too small
+            minimum: smallest accepted value
+
+        Returns:
+            the parameter as an integer
         """
         value = self.env["ir.config_parameter"].sudo().get_param(key)
+
         try:
             number = int(value) if value else default
         except ValueError:
             return default
+
         return number if number >= minimum else default
 
     @api.depends("line_ids.line_type", "line_ids.price_subtotal")
@@ -221,12 +230,14 @@ class CarServiceOrder(models.Model):
         orders without mileage are ignored, so a typo in a cancelled order does
         not block later ones.
 
-        :raise ValidationError: an earlier order has higher mileage, or a later
-            one has lower mileage
+        Raises:
+            ValidationError: an earlier order has higher mileage, or a later one has lower
+                mileage
         """
         for order in self:
             if not order.mileage or order.state == State.CANCELLED:
                 continue
+
             others = [
                 ("vehicle_id", "=", order.vehicle_id.id),
                 ("id", "!=", order.id),
@@ -234,6 +245,7 @@ class CarServiceOrder(models.Model):
                 ("mileage", ">", 0),
             ]
             received = order.date_received
+
             earlier = [
                 "|",
                 ("date_received", "<", received),
@@ -248,6 +260,7 @@ class CarServiceOrder(models.Model):
                 ("date_received", "=", received),
                 ("id", ">", order.id),
             ]
+
             if self.search_count(others + earlier + [("mileage", ">", order.mileage)], limit=1):
                 raise ValidationError(
                     _(
@@ -257,6 +270,7 @@ class CarServiceOrder(models.Model):
                         vehicle=order.vehicle_id.display_name,
                     )
                 )
+
             if self.search_count(others + later + [("mileage", "<", order.mileage)], limit=1):
                 raise ValidationError(
                     _(
@@ -274,8 +288,11 @@ class CarServiceOrder(models.Model):
         A stage given in the values or in a ``default_state`` context key is
         ignored, so no order can skip the checks of the stage buttons.
 
-        :param vals_list: values of the orders to create
-        :return: created orders
+        Args:
+            vals_list: values of the orders to create
+
+        Returns:
+            created orders
         """
         for vals in vals_list:
             vals["state"] = State.RECEIVED.value
@@ -285,6 +302,7 @@ class CarServiceOrder(models.Model):
                     self.env["ir.sequence"].with_company(company).next_by_code("car.service.order")
                     or "/"
                 )
+
         return super().create(vals_list)
 
     def action_start_diagnostics(self) -> None:
@@ -298,6 +316,7 @@ class CarServiceOrder(models.Model):
     def action_mark_done(self) -> None:
         self._check_has_lines()
         self._move_to(State.DONE)
+
         self.env.ref("car_service.ir_cron_notify_ready")._trigger()
 
     def action_deliver(self) -> None:
@@ -321,13 +340,19 @@ class CarServiceOrder(models.Model):
                 raise UserError(_("Add work or parts to order %(order)s first.", order=order.name))
 
     def _move_to(self, target: ServiceOrderState, **extra_vals: Any) -> None:
-        """Move every order in self to the target stage, rejecting moves that
-        ALLOWED_TRANSITIONS does not list.
+        """Move every order in self to the target stage.
 
-        :param target: stage to move to
-        :param extra_vals: other values written together with the new stage
+        Moves that ``ALLOWED_TRANSITIONS`` does not list are rejected.
+
+        Args:
+            target: stage to move to
+            extra_vals: other values written together with the new stage
+
+        Raises:
+            UserError: an order cannot move to the target stage from its current one
         """
         labels = dict(self._fields["state"]._description_selection(self.env))
+
         for order in self:
             if target not in ALLOWED_TRANSITIONS[order.state]:
                 raise UserError(
@@ -338,6 +363,7 @@ class CarServiceOrder(models.Model):
                         target=labels[target],
                     )
                 )
+
         super().write({"state": target.value, **extra_vals})
 
     def write(self, vals: dict) -> bool:
@@ -346,12 +372,18 @@ class CarServiceOrder(models.Model):
         The stage moves only through ``_move_to``, which skips this method, so a
         client cannot lift the restriction by passing a context key.
 
-        :param vals: values to write
-        :return: True
-        :raise UserError: vals contains the stage
+        Args:
+            vals: values to write
+
+        Returns:
+            True
+
+        Raises:
+            UserError: vals contains the stage
         """
         if "state" in vals:
             raise UserError(_("Use the stage buttons to change the status of an order."))
+
         return super().write(vals)
 
     @api.model
@@ -370,6 +402,7 @@ class CarServiceOrder(models.Model):
                 ("is_overdue", "=", False),
             ]
         )
+
         for order in newly_overdue:
             try:
                 with self.env.cr.savepoint():
@@ -388,6 +421,7 @@ class CarServiceOrder(models.Model):
             staff = order.with_context(
                 lang=order.mechanic_id.lang or order.company_id.partner_id.lang or self.env.lang
             )
+
             order.message_post(
                 body=staff.env._(
                     "Order %(order)s is overdue: the deadline was %(date)s.",
@@ -397,6 +431,7 @@ class CarServiceOrder(models.Model):
                 message_type="notification",
                 subtype_xmlid="mail.mt_note",
             )
+
             if order.mechanic_id:
                 order.activity_schedule(
                     "mail.mail_activity_data_todo",
@@ -432,6 +467,7 @@ class CarServiceOrder(models.Model):
             order="date_delivered, id",
         )
         cron = self.env["ir.cron"]
+
         for done, order in enumerate(orders, start=1):
             lead = False
             try:
@@ -440,12 +476,14 @@ class CarServiceOrder(models.Model):
             except Exception:
                 _logger.exception("Maintenance lead failed for order %s", order.name)
             self._commit_unless_testing()
+
             if lead:
                 try:
                     self.env["car.reminder.service"].notify(order, lead)
                 except Exception:
                     _logger.exception("Maintenance reminder failed for order %s", order.name)
                 self._commit_unless_testing()
+
             cron._notify_progress(done=done, remaining=len(orders) - done)
 
     @api.model
@@ -462,9 +500,11 @@ class CarServiceOrder(models.Model):
             [("state", "=", State.DONE.value), ("ready_notified", "=", False)],
             order="id",
         )
+
         for order in orders:
             order.ready_notified = True
             self._commit_unless_testing()
+
             try:
                 self.env["car.reminder.service"].notify(order, order, kind=NotificationKind.READY)
             except Exception:
@@ -486,22 +526,28 @@ class CarServiceOrder(models.Model):
         An order the customer has outlived by a later visit gets no lead: it is
         only marked as handled.
 
-        :return: the new lead, or an empty recordset when the order was only marked
+        Returns:
+            the new lead, or an empty recordset when the order was only marked
         """
         self.ensure_one()
+
         if self._has_later_visit():
             self.reminder_sent = True
             return self.env["crm.lead"]
+
         lead = self.env["crm.lead"].create(self._prepare_maintenance_lead_vals())
         self.write({"reminder_sent": True, "maintenance_lead_id": lead.id})
+
         return lead
 
     def _has_later_visit(self) -> bool:
         """Tell whether the vehicle came back after this order was delivered.
 
-        :return: True when a later order was delivered, or one is still in progress
+        Returns:
+            True when a later order was delivered, or one is still in progress
         """
         self.ensure_one()
+
         delivered = self.date_delivered
         later_delivered = [
             ("state", "=", State.DELIVERED.value),
@@ -515,6 +561,7 @@ class CarServiceOrder(models.Model):
             ("state", "in", [*OPEN_STATES, State.DONE.value]),
             ("date_received", ">=", delivered),
         ]
+
         return bool(
             self.search_count(
                 [("vehicle_id", "=", self.vehicle_id.id), ("id", "!=", self.id)]
@@ -526,9 +573,11 @@ class CarServiceOrder(models.Model):
     def _prepare_maintenance_lead_vals(self) -> dict:
         """Build the lead values in the company's language, not the cron user's.
 
-        :return: values for ``crm.lead.create``
+        Returns:
+            values for ``crm.lead.create``
         """
         self.ensure_one()
+
         order = self.with_context(lang=self.company_id.partner_id.lang or self.env.lang)
         vehicle = order.vehicle_id
         summary = order.env._(
@@ -537,6 +586,7 @@ class CarServiceOrder(models.Model):
             delivered=order.date_delivered,
             due=order.maintenance_due_date,
         )
+
         return {
             "name": order.env._("Maintenance due: %(plate)s", plate=vehicle.license_plate),
             "partner_id": order.partner_id.id,

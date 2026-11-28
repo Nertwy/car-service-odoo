@@ -52,16 +52,19 @@ class CarServiceLine(models.Model):
     def create(self, vals_list: list[dict]) -> "CarServiceLine":
         lines = super().create(vals_list)
         lines._check_order_editable()
+
         return lines
 
     def write(self, vals: dict) -> bool:
         self._check_order_editable()
         result = super().write(vals)
         self._check_order_editable()
+
         return result
 
     def unlink(self) -> bool:
         self._check_order_editable()
+
         return super().unlink()
 
     def _check_order_editable(self) -> None:

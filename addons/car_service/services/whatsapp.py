@@ -11,9 +11,12 @@ DEFAULT_TEMPLATE_LANGUAGE = "uk"
 def click_to_chat_link(number: str, text: str) -> str:
     """Build a link that opens a WhatsApp chat with the text already typed in.
 
-    :param number: recipient phone, digits only
-    :param text: message to prefill
-    :return: the ``wa.me`` link
+    Args:
+        number: recipient phone, digits only
+        text: message to prefill
+
+    Returns:
+        the ``wa.me`` link
     """
     return CLICK_TO_CHAT.format(number=number, text=quote(text))
 
@@ -30,16 +33,20 @@ def build_payload(
     Outside the 24-hour customer-service window WhatsApp delivers only approved
     templates, so naming one is what makes messages arrive.
 
-    :param number: recipient phone, digits only
-    :param text: plain-text message, used when no template is given
-    :param template: name of an approved template
-    :param language: template language code
-    :param variables: values for the template's body variables, in order
-    :return: JSON-serializable request body
+    Args:
+        number: recipient phone, digits only
+        text: plain-text message, used when no template is given
+        template: name of an approved template
+        language: template language code
+        variables: values for the template's body variables, in order
+
+    Returns:
+        JSON-serializable request body
     """
     base: dict[str, Any] = {"messaging_product": "whatsapp", "to": number}
     if not template:
         return {**base, "type": "text", "text": {"body": text}}
+
     return {
         **base,
         "type": "template",
@@ -66,9 +73,14 @@ class WhatsAppClient:
     def send(self, payload: dict[str, Any]) -> ApiResult:
         """Post a prepared message body.
 
-        :param payload: body from ``build_payload``
-        :return: whether WhatsApp accepted it, and its answer when it did not
-        :raise ReminderError: WhatsApp could not be reached
+        Args:
+            payload: body from ``build_payload``
+
+        Returns:
+            whether WhatsApp accepted it, and its answer when it did not
+
+        Raises:
+            ReminderError: WhatsApp could not be reached
         """
         response = post_json(
             API_URL.format(phone_number_id=self._phone_number_id),
@@ -77,4 +89,5 @@ class WhatsAppClient:
         )
         if response.ok and response.json().get("messages"):
             return ApiResult(True, "")
+
         return ApiResult(False, response.text)

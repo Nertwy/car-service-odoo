@@ -21,10 +21,15 @@ def post_json(url: str, **kwargs: Any) -> requests.Response:
     its error text. Any network error is replaced by a message with only the error
     class, and the original exception is dropped from the traceback too.
 
-    :param url: endpoint to call
-    :param kwargs: extra arguments for ``requests.post``
-    :return: the HTTP response
-    :raise ReminderError: the request could not be completed
+    Args:
+        url: endpoint to call
+        kwargs: extra arguments for ``requests.post``
+
+    Returns:
+        the HTTP response
+
+    Raises:
+        ReminderError: the request could not be completed
     """
     try:
         return requests.post(url, timeout=REQUEST_TIMEOUT, **kwargs)
