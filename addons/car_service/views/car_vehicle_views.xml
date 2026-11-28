@@ -7,7 +7,7 @@
             <list string="Vehicles">
                 <field name="license_plate"/>
                 <field name="vin"/>
-                <field name="brand"/>
+                <field name="brand_id"/>
                 <field name="model"/>
                 <field name="year"/>
                 <field name="owner_id"/>
@@ -39,7 +39,7 @@
                         <group>
                             <field name="license_plate"/>
                             <field name="vin"/>
-                            <field name="brand"/>
+                            <field name="brand_id" options="{'no_open': True}"/>
                             <field name="model"/>
                             <field name="year"/>
                         </group>
@@ -72,11 +72,13 @@
                 <field name="license_plate" filter_domain="[('display_name', 'ilike', self)]"/>
                 <field name="vin"/>
                 <field name="owner_id"/>
+                <field name="brand_id"/>
+                <field name="model"/>
                 <group expand="0" string="Group By">
                     <filter
                         name="group_by_brand"
                         string="Brand"
-                        context="{'group_by': 'brand'}"
+                        context="{'group_by': 'brand_id'}"
                     />
                 </group>
             </search>

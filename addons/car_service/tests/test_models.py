@@ -9,16 +9,37 @@ class TestCarServiceModels(TransactionCase):
     def setUpClass(cls) -> None:
         super().setUpClass()
         cls.owner = cls.env["res.partner"].create({"name": "Test Owner"})
+        cls.brand = cls.env["car.brand"].create({"name": "Testbrand"})
         cls.vehicle = cls.env["car.vehicle"].create(
             {
                 "license_plate": " aa 1234 bb ",
                 "vin": " vin123 ",
-                "brand": "Toyota",
-                "model": "Corolla",
+                "brand_id": cls.brand.id,
+                "model": "Testmodel",
                 "year": 2020,
                 "owner_id": cls.owner.id,
             }
         )
+
+    @mute_logger("odoo.sql_db")
+    def test_brand_name_is_unique_ignoring_case(self) -> None:
+        with self.assertRaises(IntegrityError), self.env.cr.savepoint():
+            self.env["car.brand"].create({"name": " TESTBRAND "})
+
+    def test_brand_name_is_stripped(self) -> None:
+        brand = self.env["car.brand"].create({"name": "  Zeta  "})
+        self.assertEqual(brand.name, "Zeta")
+
+    @mute_logger("odoo.sql_db")
+    def test_brand_with_vehicles_cannot_be_deleted(self) -> None:
+        with self.assertRaises(IntegrityError), self.env.cr.savepoint():
+            self.brand.unlink()
+
+    def test_vehicle_brand_group_by(self) -> None:
+        groups = self.env["car.vehicle"].read_group(
+            [("id", "=", self.vehicle.id)], ["brand_id"], ["brand_id"]
+        )
+        self.assertEqual(groups[0]["brand_id"][0], self.brand.id)
 
     def test_vehicle_normalizes_identifiers(self) -> None:
         self.assertEqual(self.vehicle.license_plate, "AA1234BB")

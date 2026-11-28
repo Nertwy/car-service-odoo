@@ -28,7 +28,12 @@ class CarVehicle(models.Model):
 
     license_plate = fields.Char(string="License Plate", required=True)
     vin = fields.Char(string="VIN")
-    brand = fields.Char(string="Brand")
+    brand_id = fields.Many2one(
+        "car.brand",
+        string="Brand",
+        ondelete="restrict",
+        index=True,
+    )
     model = fields.Char(string="Model")
     year = fields.Integer(string="Year")
     owner_id = fields.Many2one(
