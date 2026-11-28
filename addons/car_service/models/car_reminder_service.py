@@ -1,4 +1,5 @@
 import logging
+from datetime import timedelta
 from typing import Any
 from urllib.parse import quote
 
@@ -60,15 +61,13 @@ class CarReminderService(models.AbstractModel):
         channels = partner.reminder_channel_ids
         if not channels:
             return
-        service = self.with_context(
-            lang=partner.lang or order.company_id.partner_id.lang or self.env.lang
-        )
+        service = self.with_context(lang=order.company_id.partner_id.lang or self.env.lang)
         report = Markup("")
         for channel in channels:
             handler = getattr(service, f"_send_{channel.code}")
             try:
                 with self.env.cr.savepoint():
-                    ok, note = handler(order.with_context(lang=service.env.lang))
+                    ok, note = handler(order)
             except ReminderError as exc:
                 _logger.warning(
                     "Reminder channel %s unreachable for order %s: %s",
@@ -85,7 +84,8 @@ class CarReminderService(models.AbstractModel):
             icon = "✅" if ok else "⚠️"
             report += Markup("<li>%s <b>%s</b>: %s</li>") % (icon, channel.name, note)
         lead.message_post(
-            body=Markup("<p>%s</p><ul>%s</ul>") % (_("Maintenance reminder delivery:"), report),
+            body=Markup("<p>%s</p><ul>%s</ul>")
+            % (service.env._("Maintenance reminder delivery:"), report),
             message_type="comment",
             subtype_xmlid="mail.mt_note",
         )
@@ -151,6 +151,20 @@ class CarReminderService(models.AbstractModel):
         return self.env["ir.config_parameter"].sudo().get_param(key, "") or ""
 
     @api.model
+    def _customer_env(self, order: Any) -> Any:
+        """Give the environment in the customer's language for text the customer reads.
+
+        The delivery report is for the staff and uses the company language, so only the
+        message itself, the email subject and the calendar event follow the customer.
+
+        :param order: order whose customer is addressed
+        :return: environment whose ``_`` translates into the customer's language
+        """
+        partner = order.partner_id
+        lang = partner.lang or order.company_id.partner_id.lang or self.env.lang
+        return self.with_context(lang=lang).env
+
+    @api.model
     def _vehicle_label(self, order: Any) -> str:
         vehicle = order.vehicle_id
         name = " ".join(filter(None, [vehicle.brand_id.name, vehicle.model]))
@@ -163,7 +177,7 @@ class CarReminderService(models.AbstractModel):
         :param order: delivered order the reminder is about
         :return: message in the customer's language
         """
-        return _(
+        return self._customer_env(order)._(
             "Hello, %(name)s! Your vehicle %(vehicle)s is due for maintenance on %(date)s. "
             "Call us to book a visit.",
             name=order.partner_id.name,
@@ -205,6 +219,8 @@ class CarReminderService(models.AbstractModel):
 
         Odoo mails the invitation with an ICS file, which phone calendars import,
         so the customer needs an email address even though this is not the email channel.
+        Odoo sends no invitation for an event in the past, so a maintenance date that
+        has already passed moves the event to tomorrow.
 
         :param order: delivered order the reminder is about
         :return: success flag and a note for the delivery report
@@ -214,10 +230,12 @@ class CarReminderService(models.AbstractModel):
             return False, _(
                 "The customer has no email address, so no calendar invitation can be sent."
             )
-        due = order.maintenance_due_date
+        due = max(order.maintenance_due_date, fields.Date.context_today(self) + timedelta(days=1))
         self.env["calendar.event"].sudo().create(
             {
-                "name": _("Maintenance: %(vehicle)s", vehicle=self._vehicle_label(order)),
+                "name": self._customer_env(order)._(
+                    "Maintenance: %(vehicle)s", vehicle=self._vehicle_label(order)
+                ),
                 "allday": True,
                 "start_date": due,
                 "stop_date": due,

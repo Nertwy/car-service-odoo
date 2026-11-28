@@ -377,9 +377,17 @@ class CarServiceOrder(models.Model):
                 _logger.exception("Overdue notice failed for order %s", order.name)
 
     def _notify_overdue(self) -> None:
+        """Post the overdue note and give the mechanic a to-do, in the staff's language.
+
+        The cron user speaks English, so the text uses the mechanic's language, or the
+        company's when no mechanic is assigned.
+        """
         for order in self:
+            staff = order.with_context(
+                lang=order.mechanic_id.lang or order.company_id.partner_id.lang or self.env.lang
+            )
             order.message_post(
-                body=_(
+                body=staff.env._(
                     "Order %(order)s is overdue: the deadline was %(date)s.",
                     order=order.name,
                     date=order.date_deadline,
@@ -390,7 +398,7 @@ class CarServiceOrder(models.Model):
             if order.mechanic_id:
                 order.activity_schedule(
                     "mail.mail_activity_data_todo",
-                    summary=_("Overdue order"),
+                    summary=staff.env._("Overdue order"),
                     user_id=order.mechanic_id.id,
                 )
 
@@ -498,14 +506,14 @@ class CarServiceOrder(models.Model):
         self.ensure_one()
         order = self.with_context(lang=self.company_id.partner_id.lang or self.env.lang)
         vehicle = order.vehicle_id
-        summary = _(
+        summary = order.env._(
             "Last service: order %(order)s, delivered %(delivered)s. Maintenance due: %(due)s.",
             order=order.name,
             delivered=order.date_delivered,
             due=order.maintenance_due_date,
         )
         return {
-            "name": _("Maintenance due: %(plate)s", plate=vehicle.license_plate),
+            "name": order.env._("Maintenance due: %(plate)s", plate=vehicle.license_plate),
             "partner_id": order.partner_id.id,
             "phone": order.partner_id.mobile or order.partner_id.phone,
             "description": Markup("<p>%s</p>") % summary,

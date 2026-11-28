@@ -54,6 +54,7 @@ class TestOrderChatterAndOverdue(TransactionCase):
         cls.mechanic = cls.env["res.users"].create(
             {"name": "Chatter Mechanic", "login": "chatter_mech"}
         )
+        cls.env.company.partner_id.lang = "en_US"
         cls.today = fields.Date.context_today(cls.env["car.service.order"])
 
     def _order(self, **vals: Any) -> Any:
@@ -169,6 +170,7 @@ class TestMaintenanceReminders(TransactionCase):
         cls.mechanic = cls.env["res.users"].create(
             {"name": "Reminder Mechanic", "login": "reminder_mech"}
         )
+        cls.env.company.partner_id.lang = "en_US"
         cls.today = fields.Date.context_today(cls.env["car.service.order"])
         cls.Order = cls.env["car.service.order"]
 
@@ -289,7 +291,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_calendar_channel_invites_customer_to_event(self) -> None:
         self.owner.reminder_channel_ids = self._channel("calendar")
-        order = self._delivered(200)
+        order = self._delivered(172)
         self.Order._cron_create_maintenance_leads()
 
         event = self.env["calendar.event"].search([("partner_ids", "in", self.owner.id)])
@@ -298,6 +300,15 @@ class TestMaintenanceReminders(TransactionCase):
         self.assertEqual(event.start_date, order.maintenance_due_date)
         self.assertIn("KA2222AA", event.name)
         self.assertTrue(event.alarm_ids)
+
+    def test_calendar_event_for_a_passed_date_moves_to_tomorrow(self) -> None:
+        self.owner.reminder_channel_ids = self._channel("calendar")
+        order = self._delivered(200)
+        self.Order._cron_create_maintenance_leads()
+
+        event = self.env["calendar.event"].search([("partner_ids", "in", self.owner.id)])
+        self.assertLess(order.maintenance_due_date, self.today)
+        self.assertEqual(event.start_date, self.today + timedelta(days=1))
 
     def test_calendar_channel_needs_an_email_address(self) -> None:
         partner = self.env["res.partner"].create({"name": "No Mail Calendar"})
