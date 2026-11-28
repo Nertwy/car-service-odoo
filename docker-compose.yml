@@ -36,6 +36,12 @@ services:
     command: odoo --dev=all
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+
 volumes:
   db-data:
   odoo-data:
