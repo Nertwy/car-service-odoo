@@ -955,3 +955,77 @@ msgstr "Сервіс недоступний (%(kind)s)."
 #: code:addons/car_service/models/car_reminder_service.py:0
 msgid "Unexpected error, see the server log."
 msgstr "Неочікувана помилка, дивіться журнал сервера."
+
+#. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_link_telegram_ir_actions_server
+msgid "Car Service: link Telegram chats"
+msgstr "Автосервіс: привʼязка чатів Telegram"
+
+#. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_notify_ready_ir_actions_server
+msgid "Car Service: vehicle ready notices"
+msgstr "Автосервіс: повідомлення «авто готове»"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "Create Telegram link"
+msgstr "Створити посилання Telegram"
+
+#. module: car_service
+#: model:ir.model,name:car_service.model_car_reminder_service
+msgid "Customer Notification Delivery"
+msgstr "Доставка повідомлень клієнтам"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid ""
+"Hello, %(name)s! Your vehicle %(vehicle)s is ready. You can pick it up."
+msgstr "Вітаємо, %(name)s! Ваше авто %(vehicle)s готове. Можете забирати."
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__ready_notified
+msgid "Ready Notice Sent"
+msgstr "Повідомлення «готово» надіслано"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_link
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_link
+msgid "Telegram Link"
+msgstr "Посилання Telegram"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_link_code
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_link_code
+msgid "Telegram Link Code"
+msgstr "Код посилання Telegram"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Telegram did not return the bot name. Check the bot token."
+msgstr "Telegram не повернув імʼя бота. Перевірте токен бота."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Telegram is connected. We will message you here about your vehicle."
+msgstr "Telegram підключено. Ми повідомлятимемо вас тут про ваше авто."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "The customer has not connected Telegram."
+msgstr "Клієнт не підключив Telegram."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Vehicle ready notification delivery:"
+msgstr "Доставка повідомлення «авто готове»:"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Your vehicle is ready: %(vehicle)s"
+msgstr "Ваше авто готове: %(vehicle)s"

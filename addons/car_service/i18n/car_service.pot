@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 16:10+0000\n"
-"PO-Revision-Date: 2026-11-28 16:10+0000\n"
+"POT-Creation-Date: 2026-11-28 16:45+0000\n"
+"PO-Revision-Date: 2026-11-28 16:45+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -114,8 +114,18 @@ msgid "Car Service: flag overdue orders"
 msgstr ""
 
 #. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_link_telegram_ir_actions_server
+msgid "Car Service: link Telegram chats"
+msgstr ""
+
+#. module: car_service
 #: model:ir.actions.server,name:car_service.ir_cron_create_maintenance_leads_ir_actions_server
 msgid "Car Service: maintenance reminders"
+msgstr ""
+
+#. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_notify_ready_ir_actions_server
+msgid "Car Service: vehicle ready notices"
 msgstr ""
 
 #. module: car_service
@@ -136,6 +146,11 @@ msgstr ""
 #. module: car_service
 #: model:ir.model,name:car_service.model_res_partner
 msgid "Contact"
+msgstr ""
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "Create Telegram link"
 msgstr ""
 
 #. module: car_service
@@ -166,6 +181,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__complaint
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
 msgid "Customer Complaint"
+msgstr ""
+
+#. module: car_service
+#: model:ir.model,name:car_service.model_car_reminder_service
+msgid "Customer Notification Delivery"
 msgstr ""
 
 #. module: car_service
@@ -272,6 +292,13 @@ msgid ""
 msgstr ""
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid ""
+"Hello, %(name)s! Your vehicle %(vehicle)s is ready. You can pick it up."
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__id
 #: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__id
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__id
@@ -360,11 +387,6 @@ msgstr ""
 #. module: car_service
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
 msgid "Maintenance Reminder"
-msgstr ""
-
-#. module: car_service
-#: model:ir.model,name:car_service.model_car_reminder_service
-msgid "Maintenance Reminder Delivery"
 msgstr ""
 
 #. module: car_service
@@ -592,6 +614,11 @@ msgid "Quantity must be greater than zero."
 msgstr ""
 
 #. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__ready_notified
+msgid "Ready Notice Sent"
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_service_order__state__new
 #: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_search
 msgid "Received"
@@ -721,6 +748,18 @@ msgid "Telegram Chat ID"
 msgstr ""
 
 #. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_link
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_link
+msgid "Telegram Link"
+msgstr ""
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_link_code
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_link_code
+msgid "Telegram Link Code"
+msgstr ""
+
+#. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_username
 #: model:ir.model.fields,field_description:car_service.field_res_users__telegram_username
 msgid "Telegram Username"
@@ -730,6 +769,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/car_service/models/res_partner.py:0
 msgid "Telegram chat linked."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Telegram did not return the bot name. Check the bot token."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Telegram is connected. We will message you here about your vehicle."
 msgstr ""
 
 #. module: car_service
@@ -763,12 +814,6 @@ msgstr ""
 #. module: car_service
 #. odoo-python
 #: code:addons/car_service/models/car_reminder_service.py:0
-msgid "The customer has no Telegram username."
-msgstr ""
-
-#. module: car_service
-#. odoo-python
-#: code:addons/car_service/models/car_reminder_service.py:0
 msgid ""
 "The customer has no email address, so no calendar invitation can be sent."
 msgstr ""
@@ -783,6 +828,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/car_service/models/car_reminder_service.py:0
 msgid "The customer has no phone number."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "The customer has not connected Telegram."
 msgstr ""
 
 #. module: car_service
@@ -869,6 +920,12 @@ msgid "Vehicle Brand"
 msgstr ""
 
 #. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Vehicle ready notification delivery:"
+msgstr ""
+
+#. module: car_service
 #: model:ir.actions.act_window,name:car_service.action_car_vehicle
 #: model:ir.ui.menu,name:car_service.car_service_menu_vehicle
 #: model_terms:ir.ui.view,arch_db:car_service.car_vehicle_view_list
@@ -928,6 +985,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/car_service/models/car_vehicle.py:0
 msgid "Year of manufacture must be between 1900 and %(max_year)s."
+msgstr ""
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_reminder_service.py:0
+msgid "Your vehicle is ready: %(vehicle)s"
 msgstr ""
 
 #. module: car_service
