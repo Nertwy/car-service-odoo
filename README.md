@@ -141,7 +141,6 @@ docker compose down -v     # разом із базою та filestore
 ├── docker-compose.yml
 ├── Makefile                # обгортки над docker compose exec
 ├── .env.example
-├── AGENTS.md               # правила для AI-агента
 └── README.md
 ```
 
