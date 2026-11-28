@@ -5,3 +5,5 @@ access_car_service_order_manager,car.service.order manager,model_car_service_ord
 access_car_service_order_mechanic,car.service.order mechanic,model_car_service_order,group_car_service_mechanic,1,1,1,0
 access_car_service_line_manager,car.service.line manager,model_car_service_line,group_car_service_manager,1,1,1,1
 access_car_service_line_mechanic,car.service.line mechanic,model_car_service_line,group_car_service_mechanic,1,1,1,0
+access_car_brand_manager,car.brand manager,model_car_brand,group_car_service_manager,1,1,1,1
+access_car_brand_mechanic,car.brand mechanic,model_car_brand,group_car_service_mechanic,1,0,1,0

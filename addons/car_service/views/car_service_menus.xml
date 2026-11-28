@@ -32,4 +32,19 @@
         action="action_car_service_order"
         sequence="20"
     />
+
+    <menuitem
+        id="car_service_menu_config"
+        name="Configuration"
+        parent="car_service_menu_root"
+        sequence="90"
+        groups="car_service.group_car_service_manager"
+    />
+
+    <menuitem
+        id="car_service_menu_brand"
+        parent="car_service_menu_config"
+        action="car_service.action_car_brand"
+        sequence="10"
+    />
 </odoo>

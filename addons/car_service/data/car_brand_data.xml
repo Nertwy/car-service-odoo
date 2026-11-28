@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="car_brand_audi" model="car.brand">
+        <field name="name">Audi</field>
+    </record>
+    <record id="car_brand_bmw" model="car.brand">
+        <field name="name">BMW</field>
+    </record>
+    <record id="car_brand_chevrolet" model="car.brand">
+        <field name="name">Chevrolet</field>
+    </record>
+    <record id="car_brand_citroen" model="car.brand">
+        <field name="name">Citroen</field>
+    </record>
+    <record id="car_brand_daewoo" model="car.brand">
+        <field name="name">Daewoo</field>
+    </record>
+    <record id="car_brand_fiat" model="car.brand">
+        <field name="name">Fiat</field>
+    </record>
+    <record id="car_brand_ford" model="car.brand">
+        <field name="name">Ford</field>
+    </record>
+    <record id="car_brand_honda" model="car.brand">
+        <field name="name">Honda</field>
+    </record>
+    <record id="car_brand_hyundai" model="car.brand">
+        <field name="name">Hyundai</field>
+    </record>
+    <record id="car_brand_kia" model="car.brand">
+        <field name="name">Kia</field>
+    </record>
+    <record id="car_brand_lexus" model="car.brand">
+        <field name="name">Lexus</field>
+    </record>
+    <record id="car_brand_mazda" model="car.brand">
+        <field name="name">Mazda</field>
+    </record>
+    <record id="car_brand_mercedes_benz" model="car.brand">
+        <field name="name">Mercedes-Benz</field>
+    </record>
+    <record id="car_brand_mitsubishi" model="car.brand">
+        <field name="name">Mitsubishi</field>
+    </record>
+    <record id="car_brand_nissan" model="car.brand">
+        <field name="name">Nissan</field>
+    </record>
+    <record id="car_brand_opel" model="car.brand">
+        <field name="name">Opel</field>
+    </record>
+    <record id="car_brand_peugeot" model="car.brand">
+        <field name="name">Peugeot</field>
+    </record>
+    <record id="car_brand_renault" model="car.brand">
+        <field name="name">Renault</field>
+    </record>
+    <record id="car_brand_skoda" model="car.brand">
+        <field name="name">Skoda</field>
+    </record>
+    <record id="car_brand_subaru" model="car.brand">
+        <field name="name">Subaru</field>
+    </record>
+    <record id="car_brand_suzuki" model="car.brand">
+        <field name="name">Suzuki</field>
+    </record>
+    <record id="car_brand_toyota" model="car.brand">
+        <field name="name">Toyota</field>
+    </record>
+    <record id="car_brand_volkswagen" model="car.brand">
+        <field name="name">Volkswagen</field>
+    </record>
+    <record id="car_brand_volvo" model="car.brand">
+        <field name="name">Volvo</field>
+    </record>
+    <record id="car_brand_zaz" model="car.brand">
+        <field name="name">ZAZ</field>
+    </record>
+</odoo>
