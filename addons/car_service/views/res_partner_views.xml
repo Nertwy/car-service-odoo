@@ -16,6 +16,29 @@
                     <field name="car_service_order_count" widget="statinfo" string="Service Orders"/>
                 </button>
             </div>
+            <xpath expr="//notebook" position="inside">
+                <page
+                    name="car_service_reminders"
+                    string="Service Reminders"
+                    groups="car_service.group_car_service_mechanic"
+                >
+                    <group>
+                        <group string="Remind me by">
+                            <field name="reminder_channel_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Telegram">
+                            <field name="telegram_username" placeholder="username"/>
+                            <field name="telegram_chat_id"/>
+                            <button
+                                name="action_link_telegram"
+                                string="Find Telegram chat"
+                                type="object"
+                                invisible="not telegram_username or telegram_chat_id"
+                            />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
         </field>
     </record>
 </odoo>

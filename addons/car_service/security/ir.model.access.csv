@@ -7,3 +7,5 @@ access_car_service_line_manager,car.service.line manager,model_car_service_line,
 access_car_service_line_mechanic,car.service.line mechanic,model_car_service_line,group_car_service_mechanic,1,1,1,0
 access_car_brand_manager,car.brand manager,model_car_brand,group_car_service_manager,1,1,1,1
 access_car_brand_mechanic,car.brand mechanic,model_car_brand,group_car_service_mechanic,1,0,1,0
+access_car_reminder_channel_manager,car.reminder.channel manager,model_car_reminder_channel,group_car_service_manager,1,1,1,1
+access_car_reminder_channel_mechanic,car.reminder.channel mechanic,model_car_reminder_channel,group_car_service_mechanic,1,0,0,0
