@@ -1,6 +1,6 @@
 {
     "name": "Car Service",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "summary": "Service orders, CRM leads and maintenance reminders",
     "author": "Nertwy",
     "license": "LGPL-3",
@@ -10,6 +10,8 @@
         "security/car_service_security.xml",
         "security/ir.model.access.csv",
         "data/ir_sequence_data.xml",
+        "data/car_brand_data.xml",
+        "views/car_brand_views.xml",
         "views/car_vehicle_views.xml",
         "views/car_service_order_views.xml",
         "views/res_partner_views.xml",
