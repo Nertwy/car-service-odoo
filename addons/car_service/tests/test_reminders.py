@@ -11,7 +11,7 @@ from odoo.tools import mute_logger
 
 from ..utils import normalize_phone
 
-POST = "odoo.addons.car_service.models.car_reminder_service.requests.post"
+POST = "odoo.addons.car_service.services.http.requests.post"
 
 
 class FakeResponse:
@@ -424,7 +424,7 @@ class TestMaintenanceReminders(TransactionCase):
         self.assertEqual(payload["type"], "template")
         self.assertEqual(payload["template"]["name"], "service_reminder")
 
-    @mute_logger("odoo.addons.car_service.models.car_reminder_service")
+    @mute_logger("odoo.addons.car_service.services.notifications")
     def test_unexpected_error_does_not_block_others_or_leak_details(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
         self.owner.write(
@@ -443,7 +443,7 @@ class TestMaintenanceReminders(TransactionCase):
         self.assertIn("Unexpected error", text)
         self.assertNotIn("secret detail", text)
 
-    @mute_logger("odoo.addons.car_service.models.car_reminder_service")
+    @mute_logger("odoo.addons.car_service.services.notifications")
     def test_network_error_never_shows_the_bot_token(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
         self.owner.write(

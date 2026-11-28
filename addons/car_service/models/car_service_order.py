@@ -9,7 +9,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression
 
-from ..enums import ServiceOrderLineType, ServiceOrderState
+from ..enums import NotificationKind, ServiceOrderLineType, ServiceOrderState
 
 _logger = logging.getLogger(__name__)
 
@@ -466,7 +466,7 @@ class CarServiceOrder(models.Model):
             order.ready_notified = True
             self._commit_unless_testing()
             try:
-                self.env["car.reminder.service"].notify(order, order, kind="ready")
+                self.env["car.reminder.service"].notify(order, order, kind=NotificationKind.READY)
             except Exception:
                 _logger.exception("Ready notice failed for order %s", order.name)
             self._commit_unless_testing()

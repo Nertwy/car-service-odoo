@@ -4,7 +4,7 @@ from typing import Any
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
-from .car_reminder_service import ReminderError
+from ..exceptions import ReminderError
 
 TELEGRAM_USERNAME = re.compile(r"[A-Za-z0-9_]{5,32}")
 
@@ -130,7 +130,7 @@ class ResPartner(models.Model):
                 "type": "ir.actions.client",
                 "tag": "display_notification",
                 "params": {
-                    "message": self.env["car.reminder.service"]._unreachable_note(exc),
+                    "message": self.env["car.reminder.service"].unreachable_note(exc),
                     "type": "danger",
                     "sticky": False,
                 },

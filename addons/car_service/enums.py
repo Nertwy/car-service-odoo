@@ -34,3 +34,10 @@ class ReminderChannel(SelectionEnum):
     TELEGRAM = "telegram"
     WHATSAPP = "whatsapp"
     CALENDAR = "calendar"
+
+
+class NotificationKind(StrEnum):
+    """What a customer notification is about."""
+
+    MAINTENANCE = "maintenance"
+    READY = "ready"
