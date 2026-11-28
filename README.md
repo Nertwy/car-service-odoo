@@ -127,6 +127,9 @@ make lint     # ruff
 make types    # mypy
 ```
 
+Локальна пошта: усі листи Odoo потрапляють у Mailpit, його веб-інтерфейс на
+http://localhost:8025.
+
 ### Зупинка
 
 ```bash
