@@ -28,17 +28,27 @@ class CarVehicle(models.Model):
     _description = "Vehicle"
     _rec_name = "license_plate"
     _order = "license_plate"
+    _sql_constraints = [
+        (
+            "license_plate_uniq",
+            "unique(license_plate)",
+            "The license plate must be unique.",
+        ),
+        ("vin_uniq", "unique(vin)", "The VIN must be unique."),
+    ]
 
     license_plate = fields.Char(string="License Plate", required=True)
     vin = fields.Char(string="VIN")
+    model = fields.Char(string="Model")
+    year = fields.Integer(string="Year")
+    order_count = fields.Integer(string="Order Count", compute="_compute_order_count")
+
     brand_id = fields.Many2one(
         "car.brand",
         string="Brand",
         ondelete="restrict",
         index=True,
     )
-    model = fields.Char(string="Model")
-    year = fields.Integer(string="Year")
     owner_id = fields.Many2one(
         "res.partner",
         string="Owner",
@@ -51,16 +61,6 @@ class CarVehicle(models.Model):
         "vehicle_id",
         string="Orders",
     )
-    order_count = fields.Integer(string="Order Count", compute="_compute_order_count")
-
-    _sql_constraints = [
-        (
-            "license_plate_uniq",
-            "unique(license_plate)",
-            "The license plate must be unique.",
-        ),
-        ("vin_uniq", "unique(vin)", "The VIN must be unique."),
-    ]
 
     @api.depends("order_ids")
     def _compute_order_count(self) -> None:

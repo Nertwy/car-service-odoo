@@ -8,14 +8,11 @@ from .car_service_order import LOCKED_STATES
 class CarServiceLine(models.Model):
     _name = "car.service.line"
     _description = "Service Order Line"
+    _sql_constraints = [
+        ("quantity_positive", "CHECK(quantity > 0)", "Quantity must be greater than zero."),
+        ("price_unit_positive", "CHECK(price_unit >= 0)", "Unit price cannot be negative."),
+    ]
 
-    order_id = fields.Many2one(
-        "car.service.order",
-        string="Order",
-        required=True,
-        ondelete="cascade",
-        index=True,
-    )
     line_type = fields.Selection(
         string="Type",
         selection=ServiceOrderLineType.selection(),
@@ -25,12 +22,6 @@ class CarServiceLine(models.Model):
     name = fields.Char(string="Name", required=True)
     quantity = fields.Float(string="Quantity", default=1.0, digits=(12, 2))
     price_unit = fields.Monetary(string="Unit Price", currency_field="currency_id")
-    currency_id = fields.Many2one(
-        "res.currency",
-        string="Currency",
-        related="order_id.currency_id",
-        readonly=True,
-    )
     price_subtotal = fields.Monetary(
         string="Subtotal",
         compute="_compute_price_subtotal",
@@ -38,10 +29,19 @@ class CarServiceLine(models.Model):
         currency_field="currency_id",
     )
 
-    _sql_constraints = [
-        ("quantity_positive", "CHECK(quantity > 0)", "Quantity must be greater than zero."),
-        ("price_unit_positive", "CHECK(price_unit >= 0)", "Unit price cannot be negative."),
-    ]
+    order_id = fields.Many2one(
+        "car.service.order",
+        string="Order",
+        required=True,
+        ondelete="cascade",
+        index=True,
+    )
+    currency_id = fields.Many2one(
+        "res.currency",
+        string="Currency",
+        related="order_id.currency_id",
+        readonly=True,
+    )
 
     @api.depends("quantity", "price_unit")
     def _compute_price_subtotal(self) -> None:
