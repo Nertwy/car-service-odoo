@@ -13,12 +13,8 @@ class TestServiceOrderFlow(TransactionCase):
     def setUpClass(cls) -> None:
         super().setUpClass()
         cls.owner = cls.env["res.partner"].create({"name": "Flow Owner"})
-        cls.vehicle = cls.env["car.vehicle"].create(
-            {"license_plate": "KA 0001 AA", "owner_id": cls.owner.id}
-        )
-        cls.mechanic = cls.env["res.users"].create(
-            {"name": "Flow Mechanic", "login": "flow_mechanic"}
-        )
+        cls.vehicle = cls.env["car.vehicle"].create({"license_plate": "KA 0001 AA", "owner_id": cls.owner.id})
+        cls.mechanic = cls.env["res.users"].create({"name": "Flow Mechanic", "login": "flow_mechanic"})
 
     def _create_order(self, **vals: Any) -> Any:
         return self.env["car.service.order"].create({"vehicle_id": self.vehicle.id, **vals})
@@ -203,11 +199,7 @@ class TestServiceOrderFlow(TransactionCase):
 
         self.assertEqual(order.state, "new")
 
-        order = (
-            self.env["car.service.order"]
-            .with_context(default_state="done")
-            .create({"vehicle_id": self.vehicle.id})
-        )
+        order = self.env["car.service.order"].with_context(default_state="done").create({"vehicle_id": self.vehicle.id})
 
         self.assertEqual(order.state, "new")
 

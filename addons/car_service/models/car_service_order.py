@@ -170,9 +170,7 @@ class CarServiceOrder(models.Model):
         today = fields.Date.context_today(self)
 
         for order in self:
-            order.is_overdue = bool(
-                order.date_deadline and order.date_deadline < today and order.state in OPEN_STATES
-            )
+            order.is_overdue = bool(order.date_deadline and order.date_deadline < today and order.state in OPEN_STATES)
 
     @api.depends("date_delivered")
     def _compute_maintenance_due_date(self) -> None:
@@ -181,15 +179,11 @@ class CarServiceOrder(models.Model):
         The interval is read when the order is delivered or its delivery date changes,
         so a new interval applies to orders delivered afterwards.
         """
-        months = self._get_int_param(
-            "car_service.maintenance_interval_months", DEFAULT_MAINTENANCE_MONTHS, minimum=1
-        )
+        months = self._get_int_param("car_service.maintenance_interval_months", DEFAULT_MAINTENANCE_MONTHS, minimum=1)
 
         for order in self:
             order.maintenance_due_date = (
-                order.date_delivered + relativedelta(months=months)
-                if order.date_delivered
-                else False
+                order.date_delivered + relativedelta(months=months) if order.date_delivered else False
             )
 
     @api.model
@@ -216,9 +210,7 @@ class CarServiceOrder(models.Model):
     @api.depends("line_ids.line_type", "line_ids.price_subtotal")
     def _compute_amounts(self) -> None:
         for order in self:
-            work_lines = order.line_ids.filtered(
-                lambda line: line.line_type == ServiceOrderLineType.WORK
-            )
+            work_lines = order.line_ids.filtered(lambda line: line.line_type == ServiceOrderLineType.WORK)
             order.amount_work = sum(work_lines.mapped("price_subtotal"))
             order.amount_parts = sum((order.line_ids - work_lines).mapped("price_subtotal"))
             order.amount_total = order.amount_work + order.amount_parts
@@ -265,8 +257,7 @@ class CarServiceOrder(models.Model):
             if self.search_count(others + earlier + [("mileage", ">", order.mileage)], limit=1):
                 raise ValidationError(
                     _(
-                        "Mileage of order %(order)s is lower than in an earlier order "
-                        "of vehicle %(vehicle)s.",
+                        "Mileage of order %(order)s is lower than in an earlier order of vehicle %(vehicle)s.",
                         order=order.name,
                         vehicle=order.vehicle_id.display_name,
                     )
@@ -275,8 +266,7 @@ class CarServiceOrder(models.Model):
             if self.search_count(others + later + [("mileage", "<", order.mileage)], limit=1):
                 raise ValidationError(
                     _(
-                        "Mileage of order %(order)s is higher than in a later order "
-                        "of vehicle %(vehicle)s.",
+                        "Mileage of order %(order)s is higher than in a later order of vehicle %(vehicle)s.",
                         order=order.name,
                         vehicle=order.vehicle_id.display_name,
                     )
@@ -299,10 +289,7 @@ class CarServiceOrder(models.Model):
             vals["state"] = State.RECEIVED.value
             if vals.get("name", "/") == "/":
                 company = self.env["res.company"].browse(vals.get("company_id")) or self.env.company
-                vals["name"] = (
-                    self.env["ir.sequence"].with_company(company).next_by_code("car.service.order")
-                    or "/"
-                )
+                vals["name"] = self.env["ir.sequence"].with_company(company).next_by_code("car.service.order") or "/"
 
         return super().create(vals_list)
 
@@ -419,9 +406,7 @@ class CarServiceOrder(models.Model):
         company's when no mechanic is assigned.
         """
         for order in self:
-            staff = order.with_context(
-                lang=order.mechanic_id.lang or order.company_id.partner_id.lang or self.env.lang
-            )
+            staff = order.with_context(lang=order.mechanic_id.lang or order.company_id.partner_id.lang or self.env.lang)
 
             order.message_post(
                 body=staff.env._(
@@ -452,12 +437,8 @@ class CarServiceOrder(models.Model):
         order is logged and retried next run without blocking the others.
         """
         today = fields.Date.context_today(self)
-        days_before = self._get_int_param(
-            "car_service.reminder_days_before", DEFAULT_REMINDER_DAYS_BEFORE
-        )
-        grace_days = self._get_int_param(
-            "car_service.reminder_grace_days", DEFAULT_REMINDER_GRACE_DAYS
-        )
+        days_before = self._get_int_param("car_service.reminder_days_before", DEFAULT_REMINDER_DAYS_BEFORE)
+        grace_days = self._get_int_param("car_service.reminder_grace_days", DEFAULT_REMINDER_GRACE_DAYS)
         orders = self.search(
             [
                 ("state", "=", State.DELIVERED.value),

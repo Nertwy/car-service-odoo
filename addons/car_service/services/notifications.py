@@ -62,9 +62,7 @@ class NotificationService:
 
         return self.in_lang(partner.lang or order.company_id.partner_id.lang or self.env.lang)
 
-    def notify(
-        self, order: Any, target: Any, kind: NotificationKind = NotificationKind.MAINTENANCE
-    ) -> None:
+    def notify(self, order: Any, target: Any, kind: NotificationKind = NotificationKind.MAINTENANCE) -> None:
         """Send a notification through every channel the customer chose.
 
         A failing channel never stops the others: its error becomes a line in the
@@ -169,9 +167,7 @@ class NotificationService:
         Returns:
             the token, empty if neither source has one
         """
-        return self.param("car_service.telegram_bot_token") or os.environ.get(
-            TELEGRAM_TOKEN_ENV, ""
-        )
+        return self.param("car_service.telegram_bot_token") or os.environ.get(TELEGRAM_TOKEN_ENV, "")
 
     def vehicle_label(self, order: Any) -> str:
         """Name the vehicle the way a customer recognises it, plate included."""
@@ -265,9 +261,7 @@ class NotificationService:
         if mail.state == "exception":
             return DeliveryResult(
                 False,
-                self.env._(
-                    "Email could not be sent: %(reason)s", reason=mail.failure_reason or "?"
-                ),
+                self.env._("Email could not be sent: %(reason)s", reason=mail.failure_reason or "?"),
             )
 
         return DeliveryResult(True, self.env._("Email queued for %(email)s.", email=partner.email))
@@ -291,16 +285,12 @@ class NotificationService:
         if not partner.email:
             return DeliveryResult(
                 False,
-                self.env._(
-                    "The customer has no email address, so no calendar invitation can be sent."
-                ),
+                self.env._("The customer has no email address, so no calendar invitation can be sent."),
             )
 
         tomorrow = fields.Date.context_today(self.env["res.partner"]) + timedelta(days=1)
         due = max(order.maintenance_due_date, tomorrow)
-        name = self._customer_service(order).env._(
-            "Maintenance: %(vehicle)s", vehicle=self.vehicle_label(order)
-        )
+        name = self._customer_service(order).env._("Maintenance: %(vehicle)s", vehicle=self.vehicle_label(order))
 
         self.env["calendar.event"].sudo().create(
             {
@@ -314,9 +304,7 @@ class NotificationService:
             }
         )
 
-        return DeliveryResult(
-            True, self.env._("Calendar invitation sent to %(email)s.", email=partner.email)
-        )
+        return DeliveryResult(True, self.env._("Calendar invitation sent to %(email)s.", email=partner.email))
 
     def send_telegram(self, order: Any, kind: NotificationKind) -> DeliveryResult:
         """Message the customer through the bot, linking their chat first if needed.
@@ -340,9 +328,7 @@ class NotificationService:
         if not partner.telegram_chat_id:
             self.link_telegram_chats(partner)
         if not partner.telegram_chat_id:
-            return DeliveryResult(
-                False, self.env._("The customer has not pressed Start in the bot yet.")
-            )
+            return DeliveryResult(False, self.env._("The customer has not pressed Start in the bot yet."))
 
         sent = TelegramBot(token).send(partner.telegram_chat_id, self.message_text(order, kind))
 
@@ -390,9 +376,7 @@ class NotificationService:
         payload = build_payload(
             number,
             text,
-            template=self.param(
-                "car_service.whatsapp_ready_template" if ready else "car_service.whatsapp_template"
-            ),
+            template=self.param("car_service.whatsapp_ready_template" if ready else "car_service.whatsapp_template"),
             language=self.param("car_service.whatsapp_template_lang"),
             variables=variables,
         )
@@ -416,9 +400,7 @@ class NotificationService:
 
         return DeliveryResult(
             False,
-            self.env._(
-                "%(service)s refused the message: %(error)s", service=service, error=sent.error
-            ),
+            self.env._("%(service)s refused the message: %(error)s", service=service, error=sent.error),
         )
 
     def link_telegram_chats(self, partners: Any = None) -> int:
@@ -476,14 +458,10 @@ class NotificationService:
             partner: partner who opened the bot
             chat_id: id of the private chat
         """
-        partner.write(
-            {"telegram_chat_id": chat_id, "telegram_link_code": False, "telegram_link": False}
-        )
+        partner.write({"telegram_chat_id": chat_id, "telegram_link_code": False, "telegram_link": False})
 
         lang = partner.lang or self.env.company.partner_id.lang or self.env.lang
-        greeting = self.in_lang(lang).env._(
-            "Telegram is connected. We will message you here about your vehicle."
-        )
+        greeting = self.in_lang(lang).env._("Telegram is connected. We will message you here about your vehicle.")
 
         try:
             bot.send(chat_id, greeting)
@@ -522,9 +500,7 @@ class NotificationService:
         except ReminderError as exc:
             raise UserError(self.unreachable_note(exc)) from None
         if not bot_username:
-            raise UserError(
-                self.env._("Telegram did not return the bot name. Check the bot token.")
-            )
+            raise UserError(self.env._("Telegram did not return the bot name. Check the bot token."))
 
         code = secrets.token_urlsafe(8)
         link = start_link(bot_username, code)

@@ -26,9 +26,7 @@ class FakeResponse:
         return self.payload
 
 
-def telegram_updates(
-    username: str, chat_id: int, chat_type: str = "private", text: str = ""
-) -> FakeResponse:
+def telegram_updates(username: str, chat_id: int, chat_type: str = "private", text: str = "") -> FakeResponse:
     chat = {"id": chat_id, "type": chat_type}
     message = {"from": {"username": username}, "chat": chat, "text": text}
     return FakeResponse({"ok": True, "result": [{"message": message}]})
@@ -51,12 +49,8 @@ class TestOrderChatterAndOverdue(TransactionCase):
     def setUpClass(cls) -> None:
         super().setUpClass()
         cls.owner = cls.env["res.partner"].create({"name": "Chatter Owner"})
-        cls.vehicle = cls.env["car.vehicle"].create(
-            {"license_plate": "KA 1111 AA", "owner_id": cls.owner.id}
-        )
-        cls.mechanic = cls.env["res.users"].create(
-            {"name": "Chatter Mechanic", "login": "chatter_mech"}
-        )
+        cls.vehicle = cls.env["car.vehicle"].create({"license_plate": "KA 1111 AA", "owner_id": cls.owner.id})
+        cls.mechanic = cls.env["res.users"].create({"name": "Chatter Mechanic", "login": "chatter_mech"})
         cls.env.company.partner_id.lang = "en_US"
         cls.today = fields.Date.context_today(cls.env["car.service.order"])
 
@@ -75,9 +69,7 @@ class TestOrderChatterAndOverdue(TransactionCase):
         self._flush_tracking()
         order.action_start_diagnostics()
         self._flush_tracking()
-        tracked = order.message_ids.tracking_value_ids.filtered(
-            lambda v: v.field_id.name == "state"
-        )
+        tracked = order.message_ids.tracking_value_ids.filtered(lambda v: v.field_id.name == "state")
 
         self.assertEqual(len(tracked), 1)
 
@@ -86,9 +78,7 @@ class TestOrderChatterAndOverdue(TransactionCase):
         self._flush_tracking()
         order.mechanic_id = self.mechanic
         self._flush_tracking()
-        tracked = order.message_ids.tracking_value_ids.filtered(
-            lambda v: v.field_id.name == "mechanic_id"
-        )
+        tracked = order.message_ids.tracking_value_ids.filtered(lambda v: v.field_id.name == "mechanic_id")
 
         self.assertEqual(len(tracked), 1)
 
@@ -176,12 +166,8 @@ class TestMaintenanceReminders(TransactionCase):
                 "mobile": "+380 (50) 111-22-33",
             }
         )
-        cls.vehicle = cls.env["car.vehicle"].create(
-            {"license_plate": "KA 2222 AA", "owner_id": cls.owner.id}
-        )
-        cls.mechanic = cls.env["res.users"].create(
-            {"name": "Reminder Mechanic", "login": "reminder_mech"}
-        )
+        cls.vehicle = cls.env["car.vehicle"].create({"license_plate": "KA 2222 AA", "owner_id": cls.owner.id})
+        cls.mechanic = cls.env["res.users"].create({"name": "Reminder Mechanic", "login": "reminder_mech"})
         cls.env.company.partner_id.lang = "en_US"
         cls.today = fields.Date.context_today(cls.env["car.service.order"])
         cls.Order = cls.env["car.service.order"]
@@ -322,9 +308,7 @@ class TestMaintenanceReminders(TransactionCase):
     def test_email_channel_without_address_is_reported(self) -> None:
         partner = self.env["res.partner"].create({"name": "No Mail"})
         partner.reminder_channel_ids = self._channel("email")
-        vehicle = self.env["car.vehicle"].create(
-            {"license_plate": "KA 3333 AA", "owner_id": partner.id}
-        )
+        vehicle = self.env["car.vehicle"].create({"license_plate": "KA 3333 AA", "owner_id": partner.id})
         order = self._delivered(200, vehicle)
 
         self.Order._cron_create_maintenance_leads()
@@ -359,9 +343,7 @@ class TestMaintenanceReminders(TransactionCase):
     def test_calendar_channel_needs_an_email_address(self) -> None:
         partner = self.env["res.partner"].create({"name": "No Mail Calendar"})
         partner.reminder_channel_ids = self._channel("calendar")
-        vehicle = self.env["car.vehicle"].create(
-            {"license_plate": "KA 4444 AA", "owner_id": partner.id}
-        )
+        vehicle = self.env["car.vehicle"].create({"license_plate": "KA 4444 AA", "owner_id": partner.id})
         order = self._delivered(200, vehicle)
 
         self.Order._cron_create_maintenance_leads()
@@ -371,9 +353,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_telegram_channel_sends_message_to_linked_chat(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"})
         order = self._delivered(200)
 
         with patch(POST, return_value=FakeResponse({"ok": True})) as post:
@@ -390,9 +370,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_telegram_chat_is_found_by_username(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_username": "@Some_User"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_username": "@Some_User"})
         self._delivered(200)
         responses = [
             telegram_updates("some_user", 777),
@@ -410,9 +388,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_telegram_without_start_in_bot_is_reported(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_username": "ghost_user"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_username": "ghost_user"})
         order = self._delivered(200)
 
         with patch(POST, return_value=FakeResponse({"ok": True, "result": []})):
@@ -423,9 +399,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_telegram_without_token_does_not_call_the_api(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"})
         order = self._delivered(200)
 
         with patch(POST) as post:
@@ -499,9 +473,7 @@ class TestMaintenanceReminders(TransactionCase):
     @mute_logger("odoo.addons.car_service.services.notifications")
     def test_network_error_never_shows_the_bot_token(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"})
         order = self._delivered(200)
         error = requests.ConnectionError("HTTPSConnectionPool: /botTESTTOKEN/sendMessage failed")
 
@@ -531,9 +503,7 @@ class TestMaintenanceReminders(TransactionCase):
     @mute_logger("odoo.addons.car_service.models.car_service_order")
     def test_one_failing_order_does_not_block_the_others(self) -> None:
         other_owner = self.env["res.partner"].create({"name": "Other Owner"})
-        other_vehicle = self.env["car.vehicle"].create(
-            {"license_plate": "KA 5555 AA", "owner_id": other_owner.id}
-        )
+        other_vehicle = self.env["car.vehicle"].create({"license_plate": "KA 5555 AA", "owner_id": other_owner.id})
         first = self._delivered(210)
         second = self._delivered(200, other_vehicle)
         original = type(first)._create_maintenance_lead
@@ -543,9 +513,7 @@ class TestMaintenanceReminders(TransactionCase):
                 raise RuntimeError("cannot create")
             return original(order)
 
-        with patch.object(
-            type(first), "_create_maintenance_lead", autospec=True, side_effect=fail_for_first
-        ):
+        with patch.object(type(first), "_create_maintenance_lead", autospec=True, side_effect=fail_for_first):
             self.Order._cron_create_maintenance_leads()
 
         self.assertFalse(first.reminder_sent)
@@ -561,9 +529,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_telegram_token_comes_from_the_environment(self) -> None:
         os.environ["TELEGRAM_BOT_TOKEN"] = "ENVTOKEN"
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"})
         self._delivered(200)
         with patch(POST, return_value=FakeResponse({"ok": True})) as post:
             self.Order._cron_create_maintenance_leads()
@@ -573,9 +539,7 @@ class TestMaintenanceReminders(TransactionCase):
     def test_system_parameter_overrides_the_environment_token(self) -> None:
         os.environ["TELEGRAM_BOT_TOKEN"] = "ENVTOKEN"
         self.params.set_param("car_service.telegram_bot_token", "PARAMTOKEN")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"})
         self._delivered(200)
         with patch(POST, return_value=FakeResponse({"ok": True})) as post:
             self.Order._cron_create_maintenance_leads()
@@ -593,13 +557,9 @@ class TestMaintenanceReminders(TransactionCase):
         self.assertFalse(self.owner.telegram_chat_id)
 
     def test_reminder_html_is_escaped(self) -> None:
-        partner = self.env["res.partner"].create(
-            {"name": "<b>Evil</b>", "email": "evil@example.com"}
-        )
+        partner = self.env["res.partner"].create({"name": "<b>Evil</b>", "email": "evil@example.com"})
         partner.reminder_channel_ids = self._channel("email")
-        vehicle = self.env["car.vehicle"].create(
-            {"license_plate": "KA 6666 AA", "owner_id": partner.id}
-        )
+        vehicle = self.env["car.vehicle"].create({"license_plate": "KA 6666 AA", "owner_id": partner.id})
         self._delivered(200, vehicle)
         self.Order._cron_create_maintenance_leads()
 
@@ -672,9 +632,7 @@ class TestMaintenanceReminders(TransactionCase):
                 raise RuntimeError("cannot notify")
             return original(orders)
 
-        with patch.object(
-            type(first), "_notify_overdue", autospec=True, side_effect=fail_for_first
-        ):
+        with patch.object(type(first), "_notify_overdue", autospec=True, side_effect=fail_for_first):
             self.Order._cron_update_overdue()
 
         self.assertFalse(first.is_overdue)
@@ -748,9 +706,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_ready_notice_text_goes_to_telegram(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_chat_id": "555"})
         self._done_order()
         with patch(POST, return_value=FakeResponse({"ok": True})) as post:
             self.Order._cron_notify_ready()
@@ -816,9 +772,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_start_with_the_code_connects_the_chat_without_a_username(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
-        self.owner.write(
-            {"telegram_link_code": "abc123", "telegram_link": "https://t.me/b?start=abc123"}
-        )
+        self.owner.write({"telegram_link_code": "abc123", "telegram_link": "https://t.me/b?start=abc123"})
         updates = telegram_updates("anyone_at_all", 777, text="/start abc123")
 
         with patch(POST, side_effect=[updates, FakeResponse({"ok": True})]) as post:
@@ -862,9 +816,7 @@ class TestMaintenanceReminders(TransactionCase):
 
     def test_a_customer_with_only_a_link_code_can_receive_after_connecting(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
-        self.owner.write(
-            {"reminder_channel_ids": self._channel("telegram"), "telegram_link_code": "abc123"}
-        )
+        self.owner.write({"reminder_channel_ids": self._channel("telegram"), "telegram_link_code": "abc123"})
         self._done_order()
         responses = [
             telegram_updates("x_user", 888, text="/start abc123"),

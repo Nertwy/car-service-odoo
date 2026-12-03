@@ -49,9 +49,7 @@ class ResPartner(models.Model):
 
     def _compute_car_service_order_count(self) -> None:
         counts = dict(
-            self.env["car.service.order"]._read_group(
-                [("partner_id", "in", self.ids)], ["partner_id"], ["__count"]
-            )
+            self.env["car.service.order"]._read_group([("partner_id", "in", self.ids)], ["partner_id"], ["__count"])
         )
 
         for partner in self:
@@ -62,9 +60,7 @@ class ResPartner(models.Model):
         for partner in self:
             username = partner.telegram_username
             if username and not TELEGRAM_USERNAME.fullmatch(username):
-                raise ValidationError(
-                    _("The Telegram username must be 5-32 letters, digits or underscores.")
-                )
+                raise ValidationError(_("The Telegram username must be 5-32 letters, digits or underscores."))
 
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> Any:
@@ -149,9 +145,7 @@ class ResPartner(models.Model):
         if linked:
             return self._notification(_("Telegram chat linked."), "success")
 
-        return self._notification(
-            _("No chat found. The customer must press Start in the bot first."), "warning"
-        )
+        return self._notification(_("No chat found. The customer must press Start in the bot first."), "warning")
 
     @api.model
     def _notification(self, message: str, kind: str) -> dict:

@@ -14,15 +14,12 @@ dev = [
 
 [tool.ruff]
 target-version = "py312"
-line-length = 100
+line-length = 120
 extend-exclude = ["addons/car_service/migrations"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "D"]
-ignore = ["E501", "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107"]
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/__init__.py" = ["F401"]

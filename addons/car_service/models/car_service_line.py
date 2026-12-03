@@ -70,6 +70,4 @@ class CarServiceLine(models.Model):
     def _check_order_editable(self) -> None:
         for order in self.order_id:
             if order.state in LOCKED_STATES:
-                raise UserError(
-                    _("Order %(order)s is closed: its lines cannot change.", order=order.name)
-                )
+                raise UserError(_("Order %(order)s is closed: its lines cannot change.", order=order.name))

@@ -37,9 +37,7 @@ class TestCarServiceModels(TransactionCase):
             self.brand.unlink()
 
     def test_vehicle_brand_group_by(self) -> None:
-        groups = self.env["car.vehicle"].read_group(
-            [("id", "=", self.vehicle.id)], ["brand_id"], ["brand_id"]
-        )
+        groups = self.env["car.vehicle"].read_group([("id", "=", self.vehicle.id)], ["brand_id"], ["brand_id"])
 
         self.assertEqual(groups[0]["brand_id"][0], self.brand.id)
 
@@ -48,9 +46,7 @@ class TestCarServiceModels(TransactionCase):
         self.assertEqual(self.vehicle.vin, "VIN123")
 
     def test_license_plate_maps_cyrillic_to_latin(self) -> None:
-        vehicle = self.env["car.vehicle"].create(
-            {"license_plate": "ке-0001 ох", "owner_id": self.owner.id}
-        )
+        vehicle = self.env["car.vehicle"].create({"license_plate": "ке-0001 ох", "owner_id": self.owner.id})
 
         self.assertEqual(vehicle.license_plate, "KE0001OX")
 
@@ -65,12 +61,8 @@ class TestCarServiceModels(TransactionCase):
         self.assertEqual(self.vehicle.vin, False)
 
     def test_empty_vin_is_repeatable(self) -> None:
-        first = self.env["car.vehicle"].create(
-            {"license_plate": "CC 0001 AA", "vin": "", "owner_id": self.owner.id}
-        )
-        second = self.env["car.vehicle"].create(
-            {"license_plate": "CC 0002 AA", "vin": "  ", "owner_id": self.owner.id}
-        )
+        first = self.env["car.vehicle"].create({"license_plate": "CC 0001 AA", "vin": "", "owner_id": self.owner.id})
+        second = self.env["car.vehicle"].create({"license_plate": "CC 0002 AA", "vin": "  ", "owner_id": self.owner.id})
 
         self.assertEqual(first.vin, False)
         self.assertEqual(second.vin, False)
@@ -79,9 +71,7 @@ class TestCarServiceModels(TransactionCase):
     @mute_logger("odoo.sql_db")
     def test_license_plate_is_unique(self) -> None:
         with self.assertRaises(IntegrityError), self.env.cr.savepoint():
-            self.env["car.vehicle"].create(
-                {"license_plate": "АА 1234 ВВ", "owner_id": self.owner.id}
-            )
+            self.env["car.vehicle"].create({"license_plate": "АА 1234 ВВ", "owner_id": self.owner.id})
 
     def test_vehicle_order_count(self) -> None:
         self.env["car.service.order"].create({"vehicle_id": self.vehicle.id})
@@ -113,17 +103,13 @@ class TestCarServiceModels(TransactionCase):
                 "company_id": company.id,
             }
         )
-        order = self.env["car.service.order"].create(
-            {"vehicle_id": self.vehicle.id, "company_id": company.id}
-        )
+        order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id, "company_id": company.id})
 
         self.assertTrue(order.name.startswith("SB/"))
 
     def test_company_without_own_sequence_uses_shared_one(self) -> None:
         company = self.env["res.company"].create({"name": "Third Branch"})
-        order = self.env["car.service.order"].create(
-            {"vehicle_id": self.vehicle.id, "company_id": company.id}
-        )
+        order = self.env["car.service.order"].create({"vehicle_id": self.vehicle.id, "company_id": company.id})
 
         self.assertTrue(order.name.startswith("ЗН/"))
 
