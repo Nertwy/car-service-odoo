@@ -25,9 +25,11 @@ class CarBrand(models.Model):
         for vals in vals_list:
             if isinstance(vals.get("name"), str):
                 vals["name"] = vals["name"].strip()
+
         return super().create(vals_list)
 
     def write(self, vals: dict) -> bool:
         if isinstance(vals.get("name"), str):
             vals["name"] = vals["name"].strip()
+
         return super().write(vals)

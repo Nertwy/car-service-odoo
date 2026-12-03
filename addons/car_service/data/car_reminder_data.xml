@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="reminder_channel_email" model="car.reminder.channel">
+            <field name="name">Email</field>
+            <field name="code">email</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="reminder_channel_telegram" model="car.reminder.channel">
+            <field name="name">Telegram</field>
+            <field name="code">telegram</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="reminder_channel_whatsapp" model="car.reminder.channel">
+            <field name="name">WhatsApp</field>
+            <field name="code">whatsapp</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="reminder_channel_calendar" model="car.reminder.channel">
+            <field name="name">Phone calendar</field>
+            <field name="code">calendar</field>
+            <field name="sequence">40</field>
+        </record>
+    </data>
+
+    <record id="ir_cron_update_overdue" model="ir.cron">
+        <field name="name">Car Service: flag overdue orders</field>
+        <field name="model_id" ref="model_car_service_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_overdue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <record id="ir_cron_create_maintenance_leads" model="ir.cron">
+        <field name="name">Car Service: maintenance reminders</field>
+        <field name="model_id" ref="model_car_service_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_create_maintenance_leads()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <record id="ir_cron_notify_ready" model="ir.cron">
+        <field name="name">Car Service: vehicle ready notices</field>
+        <field name="model_id" ref="model_car_service_order"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_notify_ready()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <record id="ir_cron_link_telegram" model="ir.cron">
+        <field name="name">Car Service: link Telegram chats</field>
+        <field name="model_id" ref="model_car_reminder_service"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_link_telegram()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+</odoo>

@@ -25,3 +25,19 @@ class ServiceOrderLineType(SelectionEnum):
 
     WORK = "work"
     PART = "part"
+
+
+class ReminderChannel(SelectionEnum):
+    """Ways a customer can receive a maintenance reminder."""
+
+    EMAIL = "email"
+    TELEGRAM = "telegram"
+    WHATSAPP = "whatsapp"
+    CALENDAR = "calendar"
+
+
+class NotificationKind(StrEnum):
+    """What a customer notification is about."""
+
+    MAINTENANCE = "maintenance"
+    READY = "ready"

@@ -72,6 +72,7 @@ msgstr ""
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__create_uid
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__create_uid
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__create_uid
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__create_uid
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__create_uid
@@ -80,6 +81,7 @@ msgstr ""
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__create_date
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__create_date
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__create_date
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__create_date
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__create_date
@@ -125,6 +127,7 @@ msgstr "Діагностика"
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__display_name
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__display_name
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__display_name
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__display_name
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__display_name
@@ -145,6 +148,7 @@ msgstr "Групувати за"
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__id
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__id
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__id
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__id
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__id
@@ -158,6 +162,7 @@ msgstr "У роботі"
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__write_uid
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__write_uid
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__write_uid
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__write_uid
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__write_uid
@@ -166,6 +171,7 @@ msgstr ""
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__write_date
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__write_date
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__write_date
 #: model:ir.model.fields,field_description:car_service.field_car_service_order__write_date
 #: model:ir.model.fields,field_description:car_service.field_car_vehicle__write_date
@@ -205,7 +211,7 @@ msgstr "Пробіг не може бути відʼємним."
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_service_order.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Mileage of order %(order)s is higher than in a later order of vehicle "
 "%(vehicle)s."
@@ -213,7 +219,7 @@ msgstr "Пробіг у наряді %(order)s більший, ніж у піз�
 
 #. module: car_service
 #. odoo-python
-#: code:addons/car_service/models/car_service_order.py:0
+#: code:addons/car_service/services/notifications.py:0
 msgid ""
 "Mileage of order %(order)s is lower than in an earlier order of vehicle "
 "%(vehicle)s."
@@ -231,6 +237,7 @@ msgstr "Мої замовлення"
 
 #. module: car_service
 #: model:ir.model.fields,field_description:car_service.field_car_brand__name
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__name
 #: model:ir.model.fields,field_description:car_service.field_car_service_line__name
 msgid "Name"
 msgstr "Назва"
@@ -467,3 +474,552 @@ msgstr "Налаштування"
 #: model:ir.model,name:car_service.model_car_brand
 msgid "Vehicle Brand"
 msgstr "Марка автомобіля"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_needaction
+msgid "Action Needed"
+msgstr "Потрібна дія"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_ids
+msgid "Activities"
+msgstr "Заходи"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Оформлення винятку заходу"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_state
+msgid "Activity State"
+msgstr "Стан заходу"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Іконка типу заходу"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_attachment_count
+msgid "Attachment Count"
+msgstr "Кількість вкладень"
+
+#. module: car_service
+#: model:ir.model.fields.selection,name:car_service.selection__car_reminder_channel__code__calendar
+msgid "Calendar"
+msgstr "Календар"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Calendar invitation sent to %(email)s."
+msgstr "Запрошення в календар надіслано на %(email)s."
+
+#. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_update_overdue_ir_actions_server
+msgid "Car Service: flag overdue orders"
+msgstr "Автосервіс: позначити прострочені замовлення"
+
+#. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_create_maintenance_leads_ir_actions_server
+msgid "Car Service: maintenance reminders"
+msgstr "Автосервіс: нагадування про ТО"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__code
+msgid "Code"
+msgstr "Код"
+
+#. module: car_service
+#: model:car.reminder.channel,name:car_service.reminder_channel_email
+#: model:ir.model.fields.selection,name:car_service.selection__car_reminder_channel__code__email
+msgid "Email"
+msgstr "Електронна пошта"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Email could not be sent: %(reason)s"
+msgstr "Лист не вдалося надіслати: %(reason)s"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Email queued for %(email)s."
+msgstr "Лист для %(email)s поставлено в чергу."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Email sent to %(email)s."
+msgstr "Лист надіслано на %(email)s."
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "Find Telegram chat"
+msgstr "Знайти чат у Telegram"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_follower_ids
+msgid "Followers"
+msgstr "Підписники"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Підписники (партнери)"
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Іконка Font Awesome, наприклад fa-tasks"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__has_message
+msgid "Has Message"
+msgstr "Є повідомлення"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_exception_icon
+msgid "Icon"
+msgstr "Іконка"
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Іконка, що позначає захід-виняток."
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Якщо позначено, нові повідомлення потребують вашої уваги."
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__message_has_error
+#: model:ir.model.fields,help:car_service.field_car_service_order__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Якщо позначено, під час доставки деяких повідомлень сталася помилка."
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_is_follower
+msgid "Is Follower"
+msgstr "Є підписником"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__maintenance_due_date
+msgid "Maintenance Due"
+msgstr "Дата ТО"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__maintenance_lead_id
+msgid "Maintenance Lead"
+msgstr "Лід на ТО"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+msgid "Maintenance Reminder"
+msgstr "Нагадування про ТО"
+
+#. module: car_service
+#: model:ir.model,name:car_service.model_car_reminder_service
+msgid "Maintenance Reminder Delivery"
+msgstr "Доставка нагадувань про ТО"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Maintenance due: %(plate)s"
+msgstr "Пора на ТО: %(plate)s"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Maintenance reminder delivery:"
+msgstr "Доставка нагадування про ТО:"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Maintenance: %(vehicle)s"
+msgstr "ТО: %(vehicle)s"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_has_error
+msgid "Message Delivery error"
+msgstr "Помилка доставки повідомлення"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Message sent."
+msgstr "Повідомлення надіслано."
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_ids
+msgid "Messages"
+msgstr "Повідомлення"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Мій строк заходу"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Подія календаря наступного заходу"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Строк наступного заходу"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_summary
+msgid "Next Activity Summary"
+msgstr "Підсумок наступного заходу"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_type_id
+msgid "Next Activity Type"
+msgstr "Тип наступного заходу"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/res_partner.py:0
+msgid "No chat found. The customer must press Start in the bot first."
+msgstr "Чат не знайдено. Клієнт має спершу натиснути Start у боті."
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Кількість дій"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_has_error_counter
+msgid "Number of errors"
+msgstr "Кількість помилок"
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Кількість повідомлень, що потребують дії"
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Кількість повідомлень з помилкою доставки"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Order %(order)s is overdue: the deadline was %(date)s."
+msgstr "Замовлення %(order)s прострочене: строк був %(date)s."
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__is_overdue
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_form
+#: model_terms:ir.ui.view,arch_db:car_service.car_service_order_view_search
+msgid "Overdue"
+msgstr "Прострочено"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid "Overdue order"
+msgstr "Прострочене замовлення"
+
+#. module: car_service
+#: model:car.reminder.channel,name:car_service.reminder_channel_calendar
+msgid "Phone calendar"
+msgstr "Календар у телефоні"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "Remind me by"
+msgstr "Нагадувати через"
+
+#. module: car_service
+#: model:ir.model,name:car_service.model_car_reminder_channel
+msgid "Reminder Channel"
+msgstr "Канал нагадувань"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__reminder_channel_ids
+#: model:ir.model.fields,field_description:car_service.field_res_users__reminder_channel_ids
+msgid "Reminder Channels"
+msgstr "Канали нагадувань"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__reminder_sent
+msgid "Reminder Sent"
+msgstr "Нагадування надіслано"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__activity_user_id
+msgid "Responsible User"
+msgstr "Відповідальний"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Помилка доставки SMS"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_reminder_channel__sequence
+msgid "Sequence"
+msgstr "Послідовність"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "Service Reminders"
+msgstr "Нагадування сервісу"
+
+#. module: car_service
+#: model:car.reminder.channel,name:car_service.reminder_channel_telegram
+#: model:ir.model.fields.selection,name:car_service.selection__car_reminder_channel__code__telegram
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "Telegram"
+msgstr "Telegram"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_chat_id
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_chat_id
+msgid "Telegram Chat ID"
+msgstr "ID чату Telegram"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_username
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_username
+msgid "Telegram Username"
+msgstr "Імʼя користувача Telegram"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/res_partner.py:0
+msgid "Telegram chat linked."
+msgstr "Чат Telegram привʼязано."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "%(service)s refused the message: %(error)s"
+msgstr "%(service)s відхилив повідомлення: %(error)s"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "The Telegram bot is not configured."
+msgstr "Бот Telegram не налаштовано."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/res_partner.py:0
+msgid "The Telegram username must be 5-32 letters, digits or underscores."
+msgstr "Імʼя користувача Telegram має містити 5-32 літери, цифри або підкреслення."
+
+#. module: car_service
+#: model:ir.model.constraint,message:car_service.constraint_car_reminder_channel_code_uniq
+msgid "The channel code must be unique."
+msgstr "Код каналу має бути унікальним."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "The customer has no Telegram username."
+msgstr "У клієнта немає імені користувача Telegram."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "The customer has no email address."
+msgstr "У клієнта немає адреси електронної пошти."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "The customer has no phone number."
+msgstr "У клієнта немає номера телефону."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "The customer has not pressed Start in the bot yet."
+msgstr "Клієнт ще не натиснув Start у боті."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Time for maintenance: %(vehicle)s"
+msgstr "Пора на ТО: %(vehicle)s"
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Тип заходу-винятку в записі."
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__website_message_ids
+msgid "Website Messages"
+msgstr "Повідомлення сайту"
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__website_message_ids
+msgid "Website communication history"
+msgstr "Історія спілкування через сайт"
+
+#. module: car_service
+#: model:car.reminder.channel,name:car_service.reminder_channel_whatsapp
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "WhatsApp is not configured. Send it by hand:"
+msgstr "WhatsApp не налаштовано. Надішліть вручну:"
+
+#. module: car_service
+#: model:ir.model.fields.selection,name:car_service.selection__car_reminder_channel__code__whatsapp
+msgid "Whatsapp"
+msgstr "WhatsApp"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "open chat"
+msgstr "відкрити чат"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "username"
+msgstr "імʼя_користувача"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid ""
+"Hello, %(name)s! Your vehicle %(vehicle)s is due for maintenance on "
+"%(date)s. Call us to book a visit."
+msgstr ""
+"Вітаємо, %(name)s! Для вашого авто %(vehicle)s настав час технічного "
+"обслуговування: %(date)s. Зателефонуйте нам, щоб записатися."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/models/car_service_order.py:0
+msgid ""
+"Last service: order %(order)s, delivered %(delivered)s. Maintenance due: "
+"%(due)s."
+msgstr ""
+"Останнє обслуговування: наряд %(order)s, виданий %(delivered)s. Дата ТО: "
+"%(due)s."
+
+#. module: car_service
+#: model:ir.model.fields,help:car_service.field_car_service_order__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Статус за заходами\n"
+"Прострочено: термін уже минув\n"
+"Сьогодні: захід на сьогодні\n"
+"Заплановано: майбутні заходи."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid ""
+"The customer has no email address, so no calendar invitation can be sent."
+msgstr ""
+"У клієнта немає адреси електронної пошти, тому запрошення в календар "
+"надіслати не можна."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "The service is unreachable (%(kind)s)."
+msgstr "Сервіс недоступний (%(kind)s)."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Unexpected error, see the server log."
+msgstr "Неочікувана помилка, дивіться журнал сервера."
+
+#. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_link_telegram_ir_actions_server
+msgid "Car Service: link Telegram chats"
+msgstr "Автосервіс: привʼязка чатів Telegram"
+
+#. module: car_service
+#: model:ir.actions.server,name:car_service.ir_cron_notify_ready_ir_actions_server
+msgid "Car Service: vehicle ready notices"
+msgstr "Автосервіс: повідомлення «авто готове»"
+
+#. module: car_service
+#: model_terms:ir.ui.view,arch_db:car_service.res_partner_view_form
+msgid "Create Telegram link"
+msgstr "Створити посилання Telegram"
+
+#. module: car_service
+#: model:ir.model,name:car_service.model_car_reminder_service
+msgid "Customer Notification Delivery"
+msgstr "Доставка повідомлень клієнтам"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid ""
+"Hello, %(name)s! Your vehicle %(vehicle)s is ready. You can pick it up."
+msgstr "Вітаємо, %(name)s! Ваше авто %(vehicle)s готове. Можете забирати."
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_car_service_order__ready_notified
+msgid "Ready Notice Sent"
+msgstr "Повідомлення «готово» надіслано"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_link
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_link
+msgid "Telegram Link"
+msgstr "Посилання Telegram"
+
+#. module: car_service
+#: model:ir.model.fields,field_description:car_service.field_res_partner__telegram_link_code
+#: model:ir.model.fields,field_description:car_service.field_res_users__telegram_link_code
+msgid "Telegram Link Code"
+msgstr "Код посилання Telegram"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Telegram did not return the bot name. Check the bot token."
+msgstr "Telegram не повернув імʼя бота. Перевірте токен бота."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Telegram is connected. We will message you here about your vehicle."
+msgstr "Telegram підключено. Ми повідомлятимемо вас тут про ваше авто."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "The customer has not connected Telegram."
+msgstr "Клієнт не підключив Telegram."
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Vehicle ready notification delivery:"
+msgstr "Доставка повідомлення «авто готове»:"
+
+#. module: car_service
+#. odoo-python
+#: code:addons/car_service/services/notifications.py:0
+msgid "Your vehicle is ready: %(vehicle)s"
+msgstr "Ваше авто готове: %(vehicle)s"

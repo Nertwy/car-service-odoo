@@ -7,12 +7,14 @@ def migrate(cr: Any, version: str) -> None:
     Names are matched ignoring case and surrounding spaces, so seeded brands are reused and
     only unknown ones are created. Odoo drops the old text column after this script runs.
 
-    :param cr: database cursor
-    :param version: previously installed module version
+    Args:
+        cr: database cursor
+        version: previously installed module version
     """
     cr.execute("SELECT 1 FROM information_schema.columns WHERE table_name = 'car_vehicle' AND column_name = 'brand'")
     if not cr.fetchone():
         return
+
     cr.execute(
         """
         INSERT INTO car_brand (name, create_date, write_date)
@@ -23,6 +25,7 @@ def migrate(cr: Any, version: str) -> None:
         ON CONFLICT (lower(name)) DO NOTHING
         """
     )
+
     cr.execute(
         """
         UPDATE car_vehicle v
