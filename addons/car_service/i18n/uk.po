@@ -804,8 +804,8 @@ msgstr "Чат Telegram привʼязано."
 #. module: car_service
 #. odoo-python
 #: code:addons/car_service/services/notifications.py:0
-msgid "Telegram refused the message: %(error)s"
-msgstr "Telegram відхилив повідомлення: %(error)s"
+msgid "%(service)s refused the message: %(error)s"
+msgstr "%(service)s відхилив повідомлення: %(error)s"
 
 #. module: car_service
 #. odoo-python
@@ -879,12 +879,6 @@ msgstr "WhatsApp"
 #: code:addons/car_service/services/notifications.py:0
 msgid "WhatsApp is not configured. Send it by hand:"
 msgstr "WhatsApp не налаштовано. Надішліть вручну:"
-
-#. module: car_service
-#. odoo-python
-#: code:addons/car_service/services/notifications.py:0
-msgid "WhatsApp refused the message: %(error)s"
-msgstr "WhatsApp відхилив повідомлення: %(error)s"
 
 #. module: car_service
 #: model:ir.model.fields.selection,name:car_service.selection__car_reminder_channel__code__whatsapp

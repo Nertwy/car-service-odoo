@@ -12,6 +12,7 @@ from odoo.exceptions import UserError
 from ..enums import NotificationKind, ReminderChannel
 from ..exceptions import ReminderError
 from ..utils import normalize_phone
+from .http import ApiResult
 from .telegram import TelegramBot, start_link
 from .whatsapp import WhatsAppClient, build_payload, click_to_chat_link
 
@@ -344,12 +345,8 @@ class NotificationService:
             )
 
         sent = TelegramBot(token).send(partner.telegram_chat_id, self.message_text(order, kind))
-        if sent.ok:
-            return DeliveryResult(True, self.env._("Message sent."))
 
-        return DeliveryResult(
-            False, self.env._("Telegram refused the message: %(error)s", error=sent.error)
-        )
+        return self._sent_result(sent, "Telegram")
 
     def send_whatsapp(self, order: Any, kind: NotificationKind) -> DeliveryResult:
         """Send through the WhatsApp Cloud API, or give a manual click-to-chat link.
@@ -401,11 +398,27 @@ class NotificationService:
         )
 
         sent = WhatsAppClient(token, phone_number_id).send(payload)
+
+        return self._sent_result(sent, "WhatsApp")
+
+    def _sent_result(self, sent: ApiResult, service: str) -> DeliveryResult:
+        """Turn the answer of a messaging API into a delivery result.
+
+        Args:
+            sent: answer of the API client
+            service: name of the service, for the refusal note
+
+        Returns:
+            success, or a failure carrying the service's own error text
+        """
         if sent.ok:
             return DeliveryResult(True, self.env._("Message sent."))
 
         return DeliveryResult(
-            False, self.env._("WhatsApp refused the message: %(error)s", error=sent.error)
+            False,
+            self.env._(
+                "%(service)s refused the message: %(error)s", service=service, error=sent.error
+            ),
         )
 
     def link_telegram_chats(self, partners: Any = None) -> int:

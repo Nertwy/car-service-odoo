@@ -10,6 +10,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression
 
 from ..enums import NotificationKind, ServiceOrderLineType, ServiceOrderState
+from ..services import NotificationService
 
 _logger = logging.getLogger(__name__)
 
@@ -35,6 +36,14 @@ class CarServiceOrder(models.Model):
     _description = "Service Order"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "date_received desc, name desc"
+    _sql_constraints = [
+        ("mileage_positive", "CHECK(mileage >= 0)", "Mileage cannot be negative."),
+        (
+            "deadline_after_received",
+            "CHECK(date_deadline IS NULL OR date_deadline >= date_received)",
+            "The deadline cannot be earlier than the received date.",
+        ),
+    ]
 
     name = fields.Char(
         string="Number",
@@ -42,30 +51,6 @@ class CarServiceOrder(models.Model):
         copy=False,
         readonly=True,
         index=True,
-    )
-    vehicle_id = fields.Many2one(
-        "car.vehicle",
-        string="Vehicle",
-        required=True,
-        ondelete="restrict",
-        index=True,
-    )
-    partner_id = fields.Many2one(
-        "res.partner",
-        string="Owner",
-        compute="_compute_partner_id",
-        store=True,
-        readonly=False,
-        precompute=True,
-        copy=False,
-        index=True,
-    )
-    mechanic_id = fields.Many2one(
-        "res.users",
-        string="Mechanic",
-        domain=[("share", "=", False)],
-        index=True,
-        tracking=True,
     )
     mileage = fields.Integer(string="Mileage")
     date_received = fields.Date(
@@ -99,6 +84,49 @@ class CarServiceOrder(models.Model):
     )
     reminder_sent = fields.Boolean(string="Reminder Sent", default=False, copy=False)
     ready_notified = fields.Boolean(string="Ready Notice Sent", default=False, copy=False)
+    amount_work = fields.Monetary(
+        string="Work",
+        compute="_compute_amounts",
+        store=True,
+        currency_field="currency_id",
+    )
+    amount_parts = fields.Monetary(
+        string="Parts",
+        compute="_compute_amounts",
+        store=True,
+        currency_field="currency_id",
+    )
+    amount_total = fields.Monetary(
+        string="Total",
+        compute="_compute_amounts",
+        store=True,
+        currency_field="currency_id",
+    )
+
+    vehicle_id = fields.Many2one(
+        "car.vehicle",
+        string="Vehicle",
+        required=True,
+        ondelete="restrict",
+        index=True,
+    )
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Owner",
+        compute="_compute_partner_id",
+        store=True,
+        readonly=False,
+        precompute=True,
+        copy=False,
+        index=True,
+    )
+    mechanic_id = fields.Many2one(
+        "res.users",
+        string="Mechanic",
+        domain=[("share", "=", False)],
+        index=True,
+        tracking=True,
+    )
     maintenance_lead_id = fields.Many2one(
         "crm.lead",
         string="Maintenance Lead",
@@ -122,33 +150,6 @@ class CarServiceOrder(models.Model):
         string="Currency",
         related="company_id.currency_id",
     )
-    amount_work = fields.Monetary(
-        string="Work",
-        compute="_compute_amounts",
-        store=True,
-        currency_field="currency_id",
-    )
-    amount_parts = fields.Monetary(
-        string="Parts",
-        compute="_compute_amounts",
-        store=True,
-        currency_field="currency_id",
-    )
-    amount_total = fields.Monetary(
-        string="Total",
-        compute="_compute_amounts",
-        store=True,
-        currency_field="currency_id",
-    )
-
-    _sql_constraints = [
-        ("mileage_positive", "CHECK(mileage >= 0)", "Mileage cannot be negative."),
-        (
-            "deadline_after_received",
-            "CHECK(date_deadline IS NULL OR date_deadline >= date_received)",
-            "The deadline cannot be earlier than the received date.",
-        ),
-    ]
 
     @api.depends("vehicle_id")
     def _compute_partner_id(self) -> None:
@@ -469,22 +470,35 @@ class CarServiceOrder(models.Model):
         cron = self.env["ir.cron"]
 
         for done, order in enumerate(orders, start=1):
-            lead = False
-            try:
-                with self.env.cr.savepoint():
-                    lead = order._create_maintenance_lead()
-            except Exception:
-                _logger.exception("Maintenance lead failed for order %s", order.name)
-            self._commit_unless_testing()
-
-            if lead:
-                try:
-                    self.env["car.reminder.service"].notify(order, lead)
-                except Exception:
-                    _logger.exception("Maintenance reminder failed for order %s", order.name)
-                self._commit_unless_testing()
-
+            self._remind_one(order)
             cron._notify_progress(done=done, remaining=len(orders) - done)
+
+    def _remind_one(self, order: Any) -> None:
+        """Create the lead for one order, then notify the customer.
+
+        Each step is committed on its own, so a failure in the second never undoes
+        the first and the flag set with the lead survives. Errors are logged, not
+        raised, so one order cannot block the rest.
+
+        Args:
+            order: delivered order whose maintenance is due
+        """
+        lead = False
+        try:
+            with self.env.cr.savepoint():
+                lead = order._create_maintenance_lead()
+        except Exception:
+            _logger.exception("Maintenance lead failed for order %s", order.name)
+        self._commit_unless_testing()
+
+        if not lead:
+            return
+
+        try:
+            NotificationService(self.env).notify(order, lead)
+        except Exception:
+            _logger.exception("Maintenance reminder failed for order %s", order.name)
+        self._commit_unless_testing()
 
     @api.model
     def _cron_notify_ready(self) -> None:
@@ -506,7 +520,7 @@ class CarServiceOrder(models.Model):
             self._commit_unless_testing()
 
             try:
-                self.env["car.reminder.service"].notify(order, order, kind=NotificationKind.READY)
+                NotificationService(self.env).notify(order, order, kind=NotificationKind.READY)
             except Exception:
                 _logger.exception("Ready notice failed for order %s", order.name)
             self._commit_unless_testing()

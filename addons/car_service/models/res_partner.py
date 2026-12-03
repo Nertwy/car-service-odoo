@@ -5,20 +5,10 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from ..exceptions import ReminderError
+from ..services import NotificationService
+from ..utils import normalize_telegram_username
 
 TELEGRAM_USERNAME = re.compile(r"[A-Za-z0-9_]{5,32}")
-
-
-def normalize_telegram_username(value: str) -> str:
-    """Return a Telegram username without spaces and the leading ``@``.
-
-    Args:
-        value: username as the user typed it
-
-    Returns:
-        bare username, empty if the input held only spaces or ``@``
-    """
-    return value.strip().lstrip("@").strip()
 
 
 class ResPartner(models.Model):
@@ -27,11 +17,6 @@ class ResPartner(models.Model):
     car_service_order_count = fields.Integer(
         string="Service Orders",
         compute="_compute_car_service_order_count",
-        groups="car_service.group_car_service_mechanic",
-    )
-    reminder_channel_ids = fields.Many2many(
-        "car.reminder.channel",
-        string="Reminder Channels",
         groups="car_service.group_car_service_mechanic",
     )
     telegram_username = fields.Char(
@@ -56,6 +41,12 @@ class ResPartner(models.Model):
         groups="car_service.group_car_service_mechanic",
     )
 
+    reminder_channel_ids = fields.Many2many(
+        "car.reminder.channel",
+        string="Reminder Channels",
+        groups="car_service.group_car_service_mechanic",
+    )
+
     def _compute_car_service_order_count(self) -> None:
         counts = dict(
             self.env["car.service.order"]._read_group(
@@ -77,11 +68,7 @@ class ResPartner(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list: list[dict]) -> Any:
-        for vals in vals_list:
-            if isinstance(vals.get("telegram_username"), str):
-                vals["telegram_username"] = (
-                    normalize_telegram_username(vals["telegram_username"]) or False
-                )
+        vals_list = [self._normalize_username_vals(vals) for vals in vals_list]
 
         return super().create(vals_list)
 
@@ -98,9 +85,8 @@ class ResPartner(models.Model):
             True
         """
         if "telegram_username" in vals:
-            raw = vals["telegram_username"]
-            username = (normalize_telegram_username(raw) if isinstance(raw, str) else raw) or False
-            vals = {**vals, "telegram_username": username}
+            vals = self._normalize_username_vals(vals)
+            username = vals["telegram_username"]
 
             if "telegram_chat_id" not in vals:
                 changed = self.filtered(lambda p: p.telegram_username != username)
@@ -108,6 +94,22 @@ class ResPartner(models.Model):
                     super(ResPartner, changed).write({"telegram_chat_id": False})
 
         return super().write(vals)
+
+    @api.model
+    def _normalize_username_vals(self, vals: dict) -> dict:
+        """Return vals with the Telegram username cleaned, False when it is empty.
+
+        Args:
+            vals: values passed to create or write
+
+        Returns:
+            a copy of vals; unchanged when it carries no username
+        """
+        username = vals.get("telegram_username")
+        if not isinstance(username, str):
+            return vals
+
+        return {**vals, "telegram_username": normalize_telegram_username(username) or False}
 
     def action_view_car_service_orders(self) -> dict:
         self.ensure_one()
@@ -128,7 +130,7 @@ class ResPartner(models.Model):
         """
         self.ensure_one()
 
-        self.env["car.reminder.service"].create_telegram_link(self)
+        NotificationService(self.env).create_telegram_link(self)
 
     def action_link_telegram(self) -> dict:
         """Look for the customer's chat with the bot by their username.
@@ -138,27 +140,30 @@ class ResPartner(models.Model):
         """
         self.ensure_one()
 
+        service = NotificationService(self.env)
         try:
-            linked = self.env["car.reminder.service"].link_telegram_chats(self)
+            linked = service.link_telegram_chats(self)
         except ReminderError as exc:
-            return {
-                "type": "ir.actions.client",
-                "tag": "display_notification",
-                "params": {
-                    "message": self.env["car.reminder.service"].unreachable_note(exc),
-                    "type": "danger",
-                    "sticky": False,
-                },
-            }
+            return self._notification(service.unreachable_note(exc), "danger")
 
         if linked:
-            message, kind = _("Telegram chat linked."), "success"
-        else:
-            message, kind = (
-                _("No chat found. The customer must press Start in the bot first."),
-                "warning",
-            )
+            return self._notification(_("Telegram chat linked."), "success")
 
+        return self._notification(
+            _("No chat found. The customer must press Start in the bot first."), "warning"
+        )
+
+    @api.model
+    def _notification(self, message: str, kind: str) -> dict:
+        """Build a client action that shows a toast.
+
+        Args:
+            message: text to show
+            kind: toast colour: success, warning or danger
+
+        Returns:
+            the client action
+        """
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",

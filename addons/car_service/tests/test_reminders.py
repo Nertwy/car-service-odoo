@@ -9,6 +9,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
+from ..services import NotificationService
 from ..utils import normalize_phone
 
 POST = "odoo.addons.car_service.services.http.requests.post"
@@ -515,7 +516,7 @@ class TestMaintenanceReminders(TransactionCase):
     @mute_logger("odoo.addons.car_service.models.car_service_order")
     def test_failed_notification_keeps_the_flag_and_never_repeats(self) -> None:
         order = self._delivered(200)
-        notify = "odoo.addons.car_service.models.car_reminder_service.CarReminderService.notify"
+        notify = "odoo.addons.car_service.services.notifications.NotificationService.notify"
 
         with patch(notify, side_effect=RuntimeError("boom")):
             self.Order._cron_create_maintenance_leads()
@@ -586,7 +587,7 @@ class TestMaintenanceReminders(TransactionCase):
         self.owner.telegram_username = "group_user"
 
         with patch(POST, return_value=telegram_updates("group_user", -100, chat_type="supergroup")):
-            linked = self.env["car.reminder.service"].link_telegram_chats(self.owner)
+            linked = NotificationService(self.env).link_telegram_chats(self.owner)
 
         self.assertEqual(linked, 0)
         self.assertFalse(self.owner.telegram_chat_id)
@@ -778,7 +779,7 @@ class TestMaintenanceReminders(TransactionCase):
     def test_failed_ready_notice_is_not_repeated(self) -> None:
         self.owner.reminder_channel_ids = self._channel("email")
         order = self._done_order()
-        notify = "odoo.addons.car_service.models.car_reminder_service.CarReminderService.notify"
+        notify = "odoo.addons.car_service.services.notifications.NotificationService.notify"
 
         with patch(notify, side_effect=RuntimeError("boom")):
             self.Order._cron_notify_ready()
@@ -837,7 +838,7 @@ class TestMaintenanceReminders(TransactionCase):
         self.owner.telegram_link_code = "abc123"
         for text in ("/start nope", "abc123", "/start"):
             with patch(POST, return_value=telegram_updates("x_user", 777, text=text)):
-                self.env["car.reminder.service"].link_telegram_chats(self.owner)
+                NotificationService(self.env).link_telegram_chats(self.owner)
 
             self.assertFalse(self.owner.telegram_chat_id, text)
 
@@ -847,14 +848,14 @@ class TestMaintenanceReminders(TransactionCase):
         updates = telegram_updates("x_user", -100, chat_type="group", text="/start abc123")
 
         with patch(POST, return_value=updates):
-            self.env["car.reminder.service"].link_telegram_chats(self.owner)
+            NotificationService(self.env).link_telegram_chats(self.owner)
 
         self.assertFalse(self.owner.telegram_chat_id)
 
     def test_linking_without_candidates_does_not_call_telegram(self) -> None:
         self.params.set_param("car_service.telegram_bot_token", "TESTTOKEN")
         with patch(POST) as post:
-            linked = self.env["car.reminder.service"].link_telegram_chats(self.env["res.partner"])
+            linked = NotificationService(self.env).link_telegram_chats(self.env["res.partner"])
 
         self.assertEqual(linked, 0)
         post.assert_not_called()

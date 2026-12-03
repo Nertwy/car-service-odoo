@@ -786,7 +786,7 @@ msgstr ""
 #. module: car_service
 #. odoo-python
 #: code:addons/car_service/services/notifications.py:0
-msgid "Telegram refused the message: %(error)s"
+msgid "%(service)s refused the message: %(error)s"
 msgstr ""
 
 #. module: car_service
@@ -952,12 +952,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/car_service/services/notifications.py:0
 msgid "WhatsApp is not configured. Send it by hand:"
-msgstr ""
-
-#. module: car_service
-#. odoo-python
-#: code:addons/car_service/services/notifications.py:0
-msgid "WhatsApp refused the message: %(error)s"
 msgstr ""
 
 #. module: car_service

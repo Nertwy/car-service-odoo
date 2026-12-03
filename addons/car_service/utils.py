@@ -21,3 +21,15 @@ def normalize_phone(value: str | None) -> str:
         return UA_COUNTRY_CODE + digits
 
     return digits
+
+
+def normalize_telegram_username(value: str) -> str:
+    """Return a Telegram username without spaces and the leading ``@``.
+
+    Args:
+        value: username as the user typed it
+
+    Returns:
+        bare username, empty if the input held only spaces or ``@``
+    """
+    return value.strip().lstrip("@").strip()
